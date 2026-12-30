@@ -81,34 +81,53 @@
     });
   });
 
-  // Source filters
+  // Match the catalogue locally, including archive references and URLs.
   var filters = document.querySelectorAll("[data-filter]");
-  var sources = document.querySelectorAll(".source");
-  if (filters.length && sources.length) {
-    var apply = function (value) {
+  var sources = Array.from(document.querySelectorAll(".source"));
+  var query = document.getElementById("source-query");
+  var region = document.getElementById("source-region");
+  if (filters.length && sources.length && query && region) {
+    var normalize = function (value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    };
+    var level = "all";
+    var index = sources.map(function (row) { return normalize(row.textContent); });
+    var regions = Array.from(new Set(sources.map(function (row) { return row.dataset.region; })));
+    regions.sort(function (a, b) { return a.localeCompare(b, "pt"); });
+    regions.forEach(function (name) { region.add(new Option(name, name)); });
+    var apply = function () {
+      var tokens = normalize(query.value).split(/\s+/);
       var visible = 0;
-      sources.forEach(function (f) {
-        var show = value === "all" ||
-          f.getAttribute("data-level") === value ||
-          f.getAttribute("data-region") === value;
-        f.classList.toggle("hidden", !show);
-        if (show) visible++;
+      sources.forEach(function (row, i) {
+        var match = (level === "all" || row.dataset.level === level) &&
+          (!region.value || row.dataset.region === region.value) &&
+          tokens.every(function (term) { return index[i].includes(term); });
+        row.classList.toggle("hidden", !match);
+        if (match) visible++;
       });
-      var sourceCounter = document.getElementById("source-count");
-      if (sourceCounter) sourceCounter.textContent = visible;
+      document.getElementById("source-count").textContent = String(visible);
       filters.forEach(function (b) {
-        b.setAttribute("aria-pressed", b.getAttribute("data-filter") === value ? "true" : "false");
+        b.setAttribute("aria-pressed", String(b.dataset.filter === level));
       });
     };
     filters.forEach(function (button) {
-      button.addEventListener("click", function () { apply(button.getAttribute("data-filter")); });
+      button.addEventListener("click", function () { level = button.dataset.filter; apply(); });
     });
+    query.addEventListener("input", apply);
+    region.addEventListener("change", apply);
+    document.getElementById("source-clear").addEventListener("click", function () {
+      query.value = region.value = "";
+      level = "all";
+      apply();
+      query.focus();
+    });
+    apply();
   }
 
   // Mark the current link in the menu
   var here = location.pathname.replace(/index\.html$/, "");
   document.querySelectorAll("nav.menu a").forEach(function (a) {
-    var destination = new URL(a.href, location.origin).pathname.replace(/index\.html$/, "");
+    var destination = new URL(a.href, location.href).pathname.replace(/index\.html$/, "");
     if (destination === here) a.setAttribute("aria-current", "page");
   });
 })();

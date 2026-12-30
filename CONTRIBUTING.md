@@ -34,7 +34,7 @@ outras.
    não é verificação.
 4. Escreva em `evidence` o que viu, com nomes e datas: «Li a lista de 67 locais e o aviso de que os
    registos posteriores a 1860 não estão conferidos». Não escreva «parece bom».
-5. Se não conseguiu entrar, use `level: "bloqueado"`, descreva o erro exacto e a data. É uma
+5. Se não conseguiu entrar, use `level: "blocked"`, descreva o erro exacto e a data. É uma
    contribuição tão válida como as outras.
 
 ## Acrescentar um caso

@@ -1,6 +1,6 @@
 # Fontes
 
-Sessenta e três entradas verificadas, organizadas por alcance. Não é uma lista de ligações: cada
+Sessenta e oito entradas verificadas, organizadas por alcance. Não é uma lista de ligações: cada
 entrada diz **o que cobre**, **como se pesquisa**, **o que impede o acesso**, **o que fazer quando
 falha**, e **o que se conseguiu ler na data da verificação**.
 
@@ -12,6 +12,7 @@ falha**, e **o que se conseguiu ler na data da verificação**.
 | [`distritos.json`](distritos.json) | Arquivos distritais e agregadores | 19 |
 | [`colecoes.json`](colecoes.json) | Fundos e colecções específicas, por tema ou região | 16 |
 | [`ilhas.json`](ilhas.json) | Madeira e Açores | 7 |
+| [`rotas.json`](rotas.json) | Páginas de índices regionais e catálogo diocesano | 5 |
 | [`emigracao.json`](emigracao.json) | Passaportes, reprodução, destinos | 7 |
 
 ## Os campos
@@ -24,7 +25,7 @@ Todos os ficheiros usam o mesmo esquema, definido em
 | `id` | Identificador estável, usado nas citações e no diário. |
 | `name` | Nome da instituição ou plataforma. |
 | `region` | Distrito, região autónoma, país ou `Portugal`. |
-| `category` | `Catalogs`, `Indexes`, `Archives`, `Press`, `Emigration`, `Services`, `Blocked`, `Territory`. |
+| `category` | `Catalogs`, `Indexes`, `Archives`, `Press`, `Emigration`, `Services`, `Blocked`, `Territory`, `Parish`, `Civil`, `Military`, `Notarial`, `Community`. |
 | `url` | Endereço de entrada. |
 | `coverage` | Que anos, que fundos, que território. |
 | `search` | Como se pesquisa, em concreto. |
@@ -75,7 +76,7 @@ lista de trabalho, não uma lista de fontes.
 2. Preencha **todos** os campos. Um campo vazio é uma pergunta que fica sem resposta.
 3. Verifique de facto: abra a página, procure uma ficha concreta, tente a pesquisa.
 4. Escreva em `evidence` o que viu, com nomes e datas. «Parece bom» não é evidência.
-5. Se não conseguiu entrar, use `level: "bloqueado"` e descreva o erro exacto. É uma contribuição
+5. Se não conseguiu entrar, use `level: "blocked"` e descreva o erro exacto. É uma contribuição
    tão válida como as outras.
 6. Corra os testes: `python -m unittest discover -s tests`.
 

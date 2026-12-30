@@ -138,6 +138,19 @@ def collect(root: Path = ROOT) -> list[dict]:
     return sources
 
 
+def addresses(sources: list[dict]) -> list[dict]:
+    """Keep the original address authoritative. Check each extra URL once."""
+    seen = {s['url'] for s in sources}
+    result = list(sources)
+    for source in sources:
+        for i, url in enumerate(source.get('links', []), 1):
+            if url not in seen:
+                result.append(dict(source, id=f"{source['id']}#link{i}", url=url,
+                                   secondary=True))
+                seen.add(url)
+    return result
+
+
 def check(sources: list[dict], fetch=fetch_url, pause=PAUSE, notify=None) -> list[dict]:
     """One line per source, with what was observed and what is proposed."""
     lines: list[dict] = []
@@ -149,7 +162,7 @@ def check(sources: list[dict], fetch=fetch_url, pause=PAUSE, notify=None) -> lis
         lines.append({
             'id': source['id'], 'url': source['url'], 'level': source['level'],
             'classification': classification, 'status': status, 'marker': marker,
-            'proposed': propose(classification, source['level']),
+            'proposed': None if source.get('secondary') else propose(classification, source['level']),
         })
         if notify:
             notify(lines[-1])
@@ -168,7 +181,7 @@ def report(lines: list[dict], day: str) -> str:
         counts[line['classification']] = counts.get(line['classification'], 0) + 1
     summary = ', '.join(f'{n} {c}' for c, n in sorted(counts.items()))
     parts = [
-        f'# Source addresses, {day}', '', f'{len(lines)} sources: {summary}.', '',
+        f'# Source addresses, {day}', '', f'{len(lines)} addresses: {summary}.', '',
         'No `checked` and no `level` were changed. The last column is a suggestion.',
         '', '| source | level | classification | status | marker | proposed level |',
         '| --- | --- | --- | --- | --- | --- |',
@@ -180,7 +193,12 @@ def report(lines: list[dict], day: str) -> str:
     changing = [line for line in lines if line['proposed']]
     parts += ['', '## What needs a decision', '']
     if not changing:
-        parts.append('Nothing. Every address answered as before.')
+        parts.append('No level changes proposed.')
+    unresolved = [line for line in lines if line['classification'] != 'opens' and not line['proposed']]
+    if unresolved:
+        parts += ['', '## Addresses to review', '']
+        for line in unresolved:
+            parts.append(f"- `{line['id']}` {line['url']} — {line['marker']}.")
     for line in changing:
         parts.append(f"- `{line['id']}` ({line['level']} → {line['proposed']}): "
                        f"{line['url']} — {line['marker']}.")
@@ -193,9 +211,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--json', action='store_true', help='print the results as JSON')
     ap.add_argument('--output', type=Path, help='report (default: reports/links-YYYYMMDD.md)')
     ap.add_argument('--timeout', type=int, default=15, help='seconds per address')
+    ap.add_argument('--all-links', action='store_true', help='also check distinct secondary URLs')
     args = ap.parse_args(argv)
 
     sources = collect()
+    if args.all_links:
+        sources = addresses(sources)
     if not args.network:
         for source in sources:
             print(f"{source['id']:24} {source['level']:12} {source['url']}")

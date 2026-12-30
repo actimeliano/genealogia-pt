@@ -792,3 +792,13 @@ footer.site .fine {
   a { color: #000; text-decoration: none; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #555; }
 }
+
+.source-query { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-block: 1.3rem; }
+.source-query label { display: grid; gap: .35rem; min-width: 0; flex: 1 1 12rem; }
+.source-query label:first-child { flex-basis: 21rem; }
+.source-query :is(input, select, button) {
+  font: inherit; color: inherit; padding: .6rem; min-width: 0; background: var(--paper-high, white);
+  border: 1px solid currentColor; border-radius: .2rem;
+}
+.source-query button { cursor: pointer; }
+@media print { .source-query { display: none; } }

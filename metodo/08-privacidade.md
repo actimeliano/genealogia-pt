@@ -12,7 +12,7 @@ Em concreto, para uma árvore partilhada ou publicada:
 
 | Quem | O que se pode mostrar |
 | --- | --- |
-| Nascidos há mais de 100 anos | Nome completo, datas, lugares, citações. |
+| Nascidos há mais de 110 anos, após revisão | Nome completo, datas, lugares, citações. |
 | Falecidos recentes (filhos, irmãos) | Nome e datas, se a família concordar. Sem causas de morte. |
 | Vivos adultos | Iniciais ou «(vivo)». Sem datas de nascimento, moradas, telefones. |
 | Crianças e menores | Nada. Nem iniciais. |

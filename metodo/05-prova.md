@@ -34,7 +34,7 @@ Use sempre uma destas quatro. Nunca deixe uma afirmação sem etiqueta.
 | Etiqueta | Significa | Exemplo |
 | --- | --- | --- |
 | **Documentado** | Li o documento que o diz, e sei onde está. | «Batizado a 15/01/1900, fl. 1v, assento 2 (imagem lida).» |
-| **Provável** | Vários indícios independentes apontam para o mesmo, mas falta o documento direto. | «Filho de Ana de Jesus, provável: o óbito de 1981 dá a mesma mãe e a idade esperada.» |
+| **Provável** | Vários indícios independentes apontam para o mesmo, mas falta o documento direto. | Se o óbito indicar a mesma mãe e a idade esperada, compare os informantes e procure o casamento. |
 | **Hipótese** | Uma explicação possível, ainda sem indícios suficientes. | «Talvez tenha emigrado para o Brasil: a família falava de um tio no Brasil.» |
 | **Descartado** | Foi testado e falhou. | «Não é o João n.º 1: nasceu em Oleiros, não em Vale dos Pinheiros, e a mãe é outra.» |
 
@@ -48,7 +48,7 @@ Não escolha o que lhe agrada. Faça a análise por escrito, com estes cinco cri
 1. **Proximidade ao facto.** Quem escreveu mais perto do acontecimento? Um batismo escrito no dia
    vale mais do que um óbito escrito sessenta anos depois.
 2. **Conhecimento directo.** O pároco viu a criança e conhecia a mãe. O funcionário do registo
-   civil de 1981 copiou o que lhe disseram.
+   civil pode depender de uma declaração de terceiros.
 3. **Interesse do autor.** Um assento de óbito que declara filiação serve para efeitos de herança;
    um assento de batismo serve para provar o sacramento. O interesse molda o que se escreve.
 4. **Independência.** As duas fontes derivam do mesmo original? Se sim, há uma só.

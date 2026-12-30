@@ -161,7 +161,7 @@ class BuildTests(unittest.TestCase):
         for page in self.pages:
             text = page.read_text(encoding='utf-8')
             for marker in ('TODO', 'TBD', 'FIXME', 'XXX', 'Lorem ipsum'):
-                if re.search(r'' + marker + r'', text):
+                if re.search(r'\b' + marker + r'\b', text):
                     problems.append(f'{page.relative_to(DOCS)}: {marker}')
         self.assertEqual([], problems)
 

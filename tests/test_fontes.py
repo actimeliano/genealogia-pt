@@ -8,7 +8,7 @@ import unittest
 from common import ROOT, all_sources, schema, load_json
 from jsonschema import Draft202012Validator
 
-TODAY = dt.date(2026, 12, 29)
+TODAY = dt.datetime.now(dt.timezone.utc).date()
 LEVELS = {'image', 'record', 'catalog', 'information', 'blocked'}
 
 

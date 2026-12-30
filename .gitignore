@@ -13,8 +13,12 @@ private/
 
 # User GEDCOM files stay out; the examples and the generated site go in
 *.ged
-!exemplos/*.ged
-!docs/exemplos/*.ged
+!exemplos/familia.ged
+!docs/exemplos/familia.ged
+/exemplos/*.json
+/exemplos/*.html
+!/exemplos/familia.json
+!/exemplos/arvore.html
 
 # Local reports from the link checker
 reports/

@@ -60,7 +60,7 @@ LEVELS = {
     'image': ('imagem', 'Abriu-se a página digitalizada e leu-se o texto.'),
     'record': ('registo', 'Leu-se uma transcrição ou ficha de índice.'),
     'catalog': ('catálogo', 'Leu-se apenas a descrição arquivística.'),
-    'information': ('informação', 'Leu-se informação institucional.'),
+    'information': ('informação', 'Leu-se uma página informativa.'),
     'blocked': ('bloqueado', 'Tentou-se e não foi possível. Fica registado.'),
 }
 
@@ -260,7 +260,7 @@ def guide_markdown() -> str:
 def sources_directory_markdown() -> str:
     lines = [
         'Nível de leitura: `imagem` (leu-se a digitalização), `registo` (índice ou transcrição),',
-        '`catálogo` (descrição arquivística), `informação` (página institucional), `bloqueado`',
+        '`catálogo` (descrição arquivística), `informação` (página informativa), `bloqueado`',
         '(tentou-se e não foi possível).',
         '',
         '| id | Fonte | Região | Nível | Verificada |',
@@ -493,10 +493,17 @@ def sources_page(shell: str, sources: list[dict]) -> str:
   fichas do DigitArq devolveram apenas «A atualizar dados». Isso está registado como
   <code>bloqueado</code>, com data, em vez de ser escondido.</div>
 
+  <div class="source-query">
+    <label>Pesquisar por nome, lugar ou cota
+      <input id="source-query" type="search" placeholder="Ex. Viseu, São João, PT/ADVIS" autocomplete="off">
+    </label>
+    <label>Região <select id="source-region"><option value="">Todas as regiões</option></select></label>
+    <button type="button" id="source-clear">Limpar filtros</button>
+  </div>
   <div class="filters" role="group" aria-label="Filtrar fontes por nível de leitura">
     {''.join(buttons)}
   </div>
-  <p class="small">A mostrar <span id="source-count">{len(sources)}</span> fontes.</p>
+  <p class="small" role="status">A mostrar <span id="source-count">{len(sources)}</span> fontes.</p>
 
   {''.join(blocks)}
 
@@ -508,7 +515,7 @@ def sources_page(shell: str, sources: list[dict]) -> str:
 </section>
 '''
     return page(shell, title='Fontes verificadas · Caderneta',
-                  description='63 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, '
+                  description=f'{len(sources)} fontes portuguesas verificadas com nível de leitura: Torre do Tombo, '
                             'DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.',
                   body=body, depth=1)
 
@@ -577,7 +584,7 @@ def start_page(shell: str, characters: int) -> str:
                   body=body, depth=1)
 
 
-def guide_page(shell: str, characters: int) -> str:
+def guide_page(shell: str, characters: int, source_count: int) -> str:
     body = f'''
 <section class="wrap doc narrow">
   <p class="breadcrumb"><a href="../index.html">Início</a> › Guia</p>
@@ -617,7 +624,7 @@ def guide_page(shell: str, characters: int) -> str:
     <li>Parte II — O protocolo, e o bloco que se manda ao assistente.</li>
     <li>Parte III — Os seis casos.</li>
     <li>Parte IV — Exemplos: transcrição, diário, citação.</li>
-    <li>Parte V — Tabela das 63 fontes verificadas, com nível e data.</li>
+    <li>Parte V — Tabela das {source_count} fontes verificadas, com nível e data.</li>
   </ul>
 </section>
 '''
@@ -650,7 +657,7 @@ def about_page(shell: str, sources: list[dict]) -> str:
   citadas e ligadas, porque as condições de reprodução variam e algumas exigem autorização.</p>
 
   <h2>Estado</h2>
-  <p>O que está verificado tem data. O que não está, está dito. Em {sources[0]["checked"] if sources else "2026"},
+  <p>O que está verificado tem data. O que não está, está dito. Em {max((s["checked"] for s in sources), default="—")},
   o diretório tem {len(sources)} entradas, e falta verificar os arquivos diocesanos, os destinos de
   emigração, os fundos notariais e a imprensa local — a lista de pistas está em
   <code>fontes/a-verificar.md</code>.</p>
@@ -660,8 +667,8 @@ def about_page(shell: str, sources: list[dict]) -> str:
   do que este documento sobre um arquivo, essa é a contribuição mais valiosa que pode dar.</p>
 
   <h2>Contacto</h2>
-  <p>Correcções e remoções: abra uma issue no <a href="{GITHUB}">repositório</a>. Um projeto de
-  genealogia que não tem forma de ser corrigido não é um projeto comunitário.</p>
+  <p>Para pedir a remoção de dados pessoais, use o <a href="{GITHUB}/security/advisories/new">canal privado</a>.
+  Reserve as discussões públicas para correcções sem dados pessoais.</p>
 </section>
 '''
     return page(shell, title='Sobre · Caderneta',
@@ -736,6 +743,9 @@ def collect_sources() -> list[dict]:
     return sources
 
 
+PUBLIC_EXAMPLES = ('familia.json', 'familia.ged', 'arvore.html')
+
+
 def build(destination: Path = DOCS) -> dict:
     shell = (ROOT / 'tools' / 'templates' / 'base.html').read_text(encoding='utf-8')
     sources = collect_sources()
@@ -751,6 +761,8 @@ def build(destination: Path = DOCS) -> dict:
         generated.append(path)
 
     if destination.exists():
+        if destination.resolve() != DOCS.resolve() and any(destination.iterdir()):
+            raise ValueError('custom build destination must be empty')
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
 
@@ -766,7 +778,7 @@ def build(destination: Path = DOCS) -> dict:
     # markdown pages, keeping the directory structure
     markdown_sources = [
         'metodo/README.md', 'metodo/en/README.md',
-        'PROTOCOLO.md', 'casos/README.md', 'exemplos/README.md', 'fontes/README.md',
+        'PROTOCOLO.md', 'casos/README.md', 'exemplos/README.md',
         'fontes/a-verificar.md', 'CONTRIBUTING.md',
         'metodo/en/00-como-usar.md', 'metodo/en/01-entrevista.md', 'metodo/en/02-territorio.md',
         'metodo/en/03-nomes.md', 'metodo/en/04-paleografia.md', 'metodo/en/05-prova.md',
@@ -808,7 +820,7 @@ def build(destination: Path = DOCS) -> dict:
     guide = guide_markdown()
     emit('index.html', home(shell, sources))
     emit('comecar/index.html', start_page(shell, len(guide)))
-    emit('guia/index.html', guide_page(shell, len(guide)))
+    emit('guia/index.html', guide_page(shell, len(guide), len(sources)))
     emit('sobre/index.html', about_page(shell, sources))
     emit('fontes/index.html', sources_page(shell, sources))
     emit('en/index.html', english_home_page(shell, sources))
@@ -817,13 +829,13 @@ def build(destination: Path = DOCS) -> dict:
     static_files = [
         *[(f, 'schemas/' + f.name) for f in sorted((ROOT / 'schemas').glob('*.json'))],
         *[(f, 'fontes/' + f.name) for f in sorted((ROOT / 'fontes').glob('*.json'))],
-        *[(f, 'exemplos/' + f.name) for f in sorted((ROOT / 'exemplos').glob('*.json'))],
-        *[(f, 'exemplos/' + f.name) for f in sorted((ROOT / 'exemplos').glob('*.ged'))],
-        *[(f, 'exemplos/' + f.name) for f in sorted((ROOT / 'exemplos').glob('*.html'))],
+        *[(ROOT / 'exemplos' / name, 'exemplos/' + name) for name in PUBLIC_EXAMPLES],
         (ROOT / 'LICENSE', 'LICENSE'),
         (ROOT / 'tools' / 'assets' / 'nojekyll', '.nojekyll'),
     ]
     for source_path, rel in static_files:
+        if source_path.is_symlink():
+            raise ValueError(f'refusing a symbolic link in published files: {rel}')
         if not source_path.exists():
             raise FileNotFoundError(
                 f'missing static file {source_path.relative_to(ROOT)}: the published site would have '
