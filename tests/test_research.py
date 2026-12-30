@@ -64,7 +64,8 @@ class Integrity(unittest.TestCase):
         self.bad(d, 'outside this family')
 
     def test_shape_errors(self):
-        for invalid in ([], {'people': [None]}, {'people': [{'id': []}]},
+        self.bad([], 'expected a family object')
+        for invalid in ({'people': [None]}, {'people': [{'id': []}]},
                         {'families': None}, {'sources': ['A']}):
             self.bad(invalid, 'no people')
 
