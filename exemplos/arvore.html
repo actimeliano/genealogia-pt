@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Duas famílias de exemplo, sem ligação entre si: árvore de ficheiro único, gerada por tools/tree.py, que abre sem internet.">
-<title>Duas famílias de exemplo, sem ligação entre si</title>
+<meta name="description" content="Árvore de família: árvore de ficheiro único, gerada por tools/tree.py, que abre sem internet.">
+<title>Árvore de família</title>
 <style>
 :root{--paper:#f8f3e8;--paper-high:#fffdf8;--ink:#1f1913;--ink-faint:#6f6252;
 --blue:#1c3f6e;--seal:#96271c;--ochre:#8a6122;--green:#46543a;--line:#d8cbb2;
@@ -79,19 +79,30 @@ overflow:hidden;text-overflow:ellipsis}
 border-radius:2px;min-width:6rem}
 .life .bar span{position:absolute;top:0;bottom:0;border-radius:2px}
 .bar--documented span{background:var(--blue)}
-.bar--probable span{background:var(--seal);opacity:.55}
+.bar--hypothesis span{background:var(--seal);opacity:.55}
 .bar--hypothesis span{background:var(--ochre);opacity:.45}
 .life .dates{flex:0 0 5.5rem;text-align:right;color:var(--ink-faint);font-family:var(--mono);font-size:.76rem}
 .life.living .who{font-weight:700;color:var(--seal)}
 footer{border-top:1px solid var(--line);padding:1.2rem;font-family:var(--sans);
 font-size:.78rem;color:var(--ink-faint)}
 footer p{margin:.2rem 0}
+.slice.conflict{stroke:#f6cb49;stroke-width:4;stroke-dasharray:8 3 2 3}
+.legend .sample.conflict{border-top:4px double var(--seal)}
+.card,.citation,.relatives{overflow-wrap:anywhere;min-width:0}
+@media (max-width:38rem){
+main{padding:0 .7rem 2rem}.card{padding:.75rem}
+.life{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.life .bar{grid-column:1/-1;grid-row:2;min-width:0;overflow:hidden}
+.life .dates{grid-column:2;grid-row:1}
+table.facts{display:block;overflow-x:auto}
+.control input[type=range]{min-width:0}
+}
 @media print{nav.views{display:none}section[hidden]{display:block}body{background:#fff}}
 </style>
 </head>
 <body>
 <header class="header-bar">
-<h1>Duas famílias de exemplo, sem ligação entre si</h1>
+<h1>Árvore de família</h1>
 <p>Um ficheiro só. Abre sem internet, sem instalar nada e sem conta. O que não está provado, diz que não está.</p>
 </header>
 <nav class="views" role="tablist" aria-label="Vistas da árvore">
@@ -101,35 +112,35 @@ footer p{margin:.2rem 0}
 </nav>
 <main>
 <section id="fan">
-<h2>Leque dos ascendentes de Manuel Augusto Crespo</h2>
+<h2>Leque dos ascendentes de Manuel Augusto</h2>
 <svg class="fan" viewBox="0 0 780 380" role="img" aria-label="Leque dos ascendentes">
-<path class="slice probable branch-0" d="M 336.0 356.0 L 272.0 356.0 A 118.0 118.0 0 0 1 390.0 238.0 L 390.0 302.0 A 54.0 54.0 0 0 0 336.0 356.0 Z"><title>Luciano António Crespo — ligação provável</title></path>
+<path class="slice hypothesis branch-0" d="M 336.0 356.0 L 272.0 356.0 A 118.0 118.0 0 0 1 390.0 238.0 L 390.0 302.0 A 54.0 54.0 0 0 0 336.0 356.0 Z"><title>Luciano António Crespo — ligação hipótese</title></path>
 <text class="name-in-fan" x="329.2" y="295.2">Luciano António Crespo</text>
-<path class="slice probable branch-1" d="M 390.0 302.0 L 390.0 238.0 A 118.0 118.0 0 0 1 508.0 356.0 L 444.0 356.0 A 54.0 54.0 0 0 0 390.0 302.0 Z"><title>Maria do Carmo da Cruz — ligação provável</title></path>
+<path class="slice hypothesis branch-1" d="M 390.0 302.0 L 390.0 238.0 A 118.0 118.0 0 0 1 508.0 356.0 L 444.0 356.0 A 54.0 54.0 0 0 0 390.0 302.0 Z"><title>Maria do Carmo da Cruz — ligação hipótese</title></path>
 <text class="name-in-fan" x="450.8" y="295.2">Maria do Carmo da Cruz</text>
-<circle class="root branch-0 probable" cx="390.0" cy="356.0" r="54.0"><title>Manuel Augusto Crespo — ficha provável</title></circle>
-<text class="name-in-root" x="390.0" y="356.0">Manuel Augusto Crespo</text>
+<circle class="root branch-0 hypothesis" cx="390.0" cy="356.0" r="54.0"><title>Manuel Augusto — ficha hipótese</title></circle>
+<text class="name-in-root" x="390.0" y="356.0">Manuel Augusto</text>
 </svg>
-<div class="legend"><h3>Como ler as linhas</h3><ul><li><span class="sample documented"></span><b>documentado</b>: linha cheia — o assento foi lido na imagem.</li><li><span class="sample probable"></span><b>provável</b>: linha tracejada — só um índice ou uma transcrição o diz.</li><li><span class="sample hypothesis"></span><b>hipótese</b>: linha pontilhada — só a descrição do livro, ou nada.</li></ul><h3>Como ler as cores</h3><ul class="branches"><li><span class="sample branch-0"></span>lado do pai</li><li><span class="sample branch-1"></span>lado da mãe</li></ul><p class="small">Uma cor por ramo; a linha diz o que se sabe. Um leque bonito que esconda a diferença entre um batismo e um boato de família é um defeito.</p></div>
+<div class="legend"><h3>Como ler as linhas</h3><ul><li><span class="sample documented"></span><b>documentado</b>: linha cheia — o assento foi lido na imagem.</li><li><span class="sample probable"></span><b>provável</b>: linha tracejada — há indícios de pelo menos dois originais independentes.</li><li><span class="sample conflict"></span><b>em conflito</b>: linha dupla interrompida — há uma contradição por resolver.</li><li><span class="sample hypothesis"></span><b>hipótese</b>: linha pontilhada — a prova da filiação é insuficiente.</li></ul><h3>Como ler as cores</h3><ul class="branches"><li><span class="sample branch-0"></span>lado do pai</li><li><span class="sample branch-1"></span>lado da mãe</li></ul><p class="small">Uma cor por ramo; a linha diz o que se sabe. Um leque bonito que esconda a diferença entre um batismo e um boato de família é um defeito.</p></div>
 </section>
 <section id="cards" hidden>
 <h2>Fichas</h2>
-<p class="small">Cada facto com a sua citação e o nível que se alcançou. Um parentesco sem
-documento não entra na árvore; fica na lista de pistas.</p>
-<article class="card" id="P-0001"><h3>Manuel Augusto Crespo <span class="status status--probable">provável</span></h3><p class="small">P-0001 · homem</p><table class="facts"><caption>Factos</caption><thead><tr><th>Acto</th><th>Data</th><th>Lugar</th><th>Citação e nível</th></tr></thead><tbody><tr><th>Nascimento</th><td>20/03/1875</td><td>Monção, Viana do Castelo, Portugal</td><td class="citation">Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)<br><a class="source-link" href="https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/">paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/</a><br><span class="level">registo</span></td></tr><tr><th>Batismo</th><td>27/03/1875</td><td>Santa Maria dos Anjos, Monção, Viana do Castelo, Portugal</td><td class="citation">Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)<br>assento n.º 18/1875<br><a class="source-link" href="https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/">paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/</a><br><span class="level">registo</span></td></tr></tbody></table><div class="relatives-row"><div class="relatives"><h4>Pai</h4><ul><li><a href="#P-0002">Luciano António Crespo</a></li></ul></div><div class="relatives"><h4>Mãe</h4><ul><li><a href="#P-0003">Maria do Carmo da Cruz</a></li></ul></div></div></article>
-<article class="card" id="P-0002"><h3>Luciano António Crespo <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0002 · homem</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Cônjuge</h4><ul><li><a href="#P-0003">Maria do Carmo da Cruz</a></li></ul></div><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0001">Manuel Augusto Crespo</a></li></ul></div></div></article>
-<article class="card" id="P-0003"><h3>Maria do Carmo da Cruz <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0003 · mulher</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Cônjuge</h4><ul><li><a href="#P-0002">Luciano António Crespo</a></li></ul></div><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0001">Manuel Augusto Crespo</a></li></ul></div></div></article>
-<article class="card" id="P-0004"><h3>João <span class="status status--documented">documentado</span></h3><p class="small">P-0004 · homem</p><table class="facts"><caption>Factos</caption><thead><tr><th>Acto</th><th>Data</th><th>Lugar</th><th>Citação e nível</th></tr></thead><tbody><tr><th>Nascimento</th><td>26/11/1899</td><td>Vale dos Pinheiros, Oleiros, Castelo Branco, Portugal</td><td class="citation">Livro de registo de baptismos de 1900, Paróquia de Oleiros<br>fl. 1v, assento n.º 2<br><a class="source-link" href="https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217">digitarq.arquivos.pt/api/rdigital/disseminatio</a><br><span class="level">imagem</span></td></tr><tr><th>Batismo</th><td>15/01/1900</td><td>Oleiros, Castelo Branco, Portugal</td><td class="citation">Livro de registo de baptismos de 1900, Paróquia de Oleiros<br>fl. 1v, assento n.º 2<br><a class="source-link" href="https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217">digitarq.arquivos.pt/api/rdigital/disseminatio</a><br><span class="level">imagem</span></td></tr></tbody></table><div class="relatives-row"><div class="relatives"><h4>Mãe</h4><ul><li><a href="#P-0005">Ana de Jesus</a></li></ul></div></div></article>
-<article class="card" id="P-0005"><h3>Ana de Jesus <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0005 · mulher</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0004">João</a></li></ul></div></div></article>
+<p class="small">O selo da ficha resume os factos pessoais. A prova de cada filiação aparece junto ao familiar.
+Confirme a identidade e a independência das fontes antes de avançar.</p>
+<article class="card" id="P-0001"><h3>Manuel Augusto <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0001 · homem</p><table class="facts"><caption>Factos</caption><thead><tr><th>Acto</th><th>Data</th><th>Lugar</th><th>Citação e nível</th></tr></thead><tbody><tr><th>Nascimento</th><td>20/03/1875</td><td>Monção, Viana do Castelo, Portugal</td><td class="citation">Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)<br><a class="source-link" href="https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/">paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/</a><br><span class="level">registo</span></td></tr><tr><th>Batismo</th><td>27/03/1875</td><td>Santa Maria dos Anjos, Monção, Viana do Castelo, Portugal</td><td class="citation">Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)<br>assento n.º 18/1875<br><a class="source-link" href="https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/">paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/</a><br><span class="level">registo</span></td></tr></tbody></table><div class="relatives-row"><div class="relatives"><h4>Pai</h4><ul><li><a href="#P-0002">Luciano António Crespo</a> · hipótese<br><small>Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos) · assento n.º 18/1875</small></li></ul></div><div class="relatives"><h4>Mãe</h4><ul><li><a href="#P-0003">Maria do Carmo da Cruz</a> · hipótese<br><small>Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos) · assento n.º 18/1875</small></li></ul></div></div></article>
+<article class="card" id="P-0002"><h3>Luciano António Crespo <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0002 · homem</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Cônjuge</h4><ul><li><a href="#P-0003">Maria do Carmo da Cruz</a></li></ul></div><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0001">Manuel Augusto</a> · hipótese<br><small>Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos) · assento n.º 18/1875</small></li></ul></div></div></article>
+<article class="card" id="P-0003"><h3>Maria do Carmo da Cruz <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0003 · mulher</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Cônjuge</h4><ul><li><a href="#P-0002">Luciano António Crespo</a></li></ul></div><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0001">Manuel Augusto</a> · hipótese<br><small>Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos) · assento n.º 18/1875</small></li></ul></div></div></article>
+<article class="card" id="P-0004"><h3>João <span class="status status--documented">documentado</span></h3><p class="small">P-0004 · homem</p><table class="facts"><caption>Factos</caption><thead><tr><th>Acto</th><th>Data</th><th>Lugar</th><th>Citação e nível</th></tr></thead><tbody><tr><th>Nascimento</th><td>26/11/1899</td><td>Vale dos Pinheiros, Oleiros, Castelo Branco, Portugal</td><td class="citation">Livro de registo de baptismos de 1900, Paróquia de Oleiros<br>fl. 1v, assento n.º 2<br><a class="source-link" href="https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217">digitarq.arquivos.pt/api/rdigital/disseminatio</a><br><span class="level">imagem</span></td></tr><tr><th>Batismo</th><td>15/01/1900</td><td>Oleiros, Castelo Branco, Portugal</td><td class="citation">Livro de registo de baptismos de 1900, Paróquia de Oleiros<br>fl. 1v, assento n.º 2<br><a class="source-link" href="https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217">digitarq.arquivos.pt/api/rdigital/disseminatio</a><br><span class="level">imagem</span></td></tr></tbody></table><div class="relatives-row"><div class="relatives"><h4>Mãe</h4><ul><li><a href="#P-0005">Ana de Jesus</a> · documentado<br><small>Livro de registo de baptismos de 1900, Paróquia de Oleiros · fl. 1v, assento n.º 2</small></li></ul></div></div></article>
+<article class="card" id="P-0005"><h3>Ana de Jesus <span class="status status--hypothesis">hipótese</span></h3><p class="small">P-0005 · mulher</p><p class="empty">Sem factos documentados. É uma ficha sem prova.</p><div class="relatives-row"><div class="relatives"><h4>Filhos</h4><ul><li><a href="#P-0004">João</a> · documentado<br><small>Livro de registo de baptismos de 1900, Paróquia de Oleiros · fl. 1v, assento n.º 2</small></li></ul></div></div></article>
 </section>
 <section id="timeline" hidden>
 <h2>Linha do tempo</h2>
-<div class="control"><label for="year">Ano</label><input type="range" id="year" min="1873" max="1901" value="1899" step="1"><output id="year-output">1899</output><p id="who-lived" class="small"></p></div>
-<ol class="lives"><li class="life probable" data-birth="1875" data-death="" data-name="Manuel Augusto Crespo"><a class="who" href="#P-0001">Manuel Augusto Crespo</a><span class="bar bar--probable" style="left:7.14%;width:0.60%"><span></span></span><span class="dates">1875–?</span></li><li class="life documented" data-birth="1899" data-death="" data-name="João"><a class="who" href="#P-0004">João</a><span class="bar bar--documented" style="left:92.86%;width:3.57%"><span></span></span><span class="dates">1899–?</span></li></ol><h3>Sem datas conhecidas</h3><p class="small">Não aparecem no controlo do ano porque não se sabe quando viveram.</p><ul><li><a href="#P-0002">Luciano António Crespo</a></li><li><a href="#P-0003">Maria do Carmo da Cruz</a></li><li><a href="#P-0005">Ana de Jesus</a></li></ul>
+<div class="control"><label for="year">Ano</label><input type="range" id="year" min="1873" max="1902" value="1899" step="1"><output id="year-output">1899</output><p id="who-lived" class="small"></p></div>
+<ol class="lives"><li class="life hypothesis" data-birth="1875" data-death="" data-name="Manuel Augusto"><a class="who" href="#P-0001">Manuel Augusto</a><span class="bar bar--hypothesis"><span style="left:6.90%;width:0.60%"></span></span><span class="dates">1875–?</span></li><li class="life documented" data-birth="1899" data-death="" data-name="João"><a class="who" href="#P-0004">João</a><span class="bar bar--documented"><span style="left:89.66%;width:3.45%"></span></span><span class="dates">1899–?</span></li></ol><h3>Sem datas conhecidas</h3><p class="small">Não aparecem no controlo do ano porque não se sabe quando viveram.</p><ul><li><a href="#P-0002">Luciano António Crespo</a></li><li><a href="#P-0003">Maria do Carmo da Cruz</a></li><li><a href="#P-0005">Ana de Jesus</a></li></ul>
 </section>
 </main>
 <footer>
-<p>Nenhuma pessoa ficou de fora por estar viva. Limite aplicado em 2026-12-29: quem não tem óbito, nasceu há menos de 110 anos, ou não é pai nem mãe de quem nasceu há mais de 110 anos.</p><p>Gerado por <code>tools/tree.py</code> a partir do JSON da família, sem geocodificação e sem dados inventados. Nenhum pedido externo: o CSS e o JavaScript estão neste ficheiro.</p><p>Um leque não é uma prova. Abra a ficha, leia a citação, e vá à imagem.</p>
+<p>0 ficha(s) reservada(s). Limite aplicado em 2026-12-29: mais de 110 anos ou óbito documentado. Rever antes de publicar.</p><p>Gerado por <code>tools/tree.py</code> a partir do JSON da família, sem geocodificação e sem dados inventados. Nenhum pedido externo: o CSS e o JavaScript estão neste ficheiro.</p><p>Um leque não é uma prova. Abra a ficha, leia a citação, e vá à imagem.</p>
 </footer>
 <script>
 const buttons = [...document.querySelectorAll('nav.views button')];
@@ -146,6 +157,7 @@ if (year) {
   const joinNames = (names) => names.join(', ');
   const update = () => {
     const value = Number(year.value);
+    let bornCount = 0;
     const certain = [];
     const noDeath = [];
     lives.forEach(row => {
@@ -154,6 +166,7 @@ if (year) {
       const born = bornYear <= value;
       row.classList.toggle('living', born && (!diedYear || value <= diedYear));
       if (!born) return;
+      bornCount++;
       if (diedYear && value <= diedYear) certain.push(row.dataset.name);
       if (!diedYear) noDeath.push(row.dataset.name);
     });
@@ -166,6 +179,7 @@ if (year) {
     }
     who.textContent = parts.length
       ? `Em ${value}: ${parts.join('. ')}.`
+      : bornCount ? `Em ${value} já tinham falecido todas as pessoas com nascimento conhecido.`
       : `Em ${value} nenhuma das pessoas com data conhecida tinha nascido.`;
   };
   year.addEventListener('input', update);

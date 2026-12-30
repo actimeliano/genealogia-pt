@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 EXAMPLE = ROOT / 'exemplos' / 'familia.json'
 COMMITTED = ROOT / 'exemplos' / 'arvore.html'
 TODAY = dt.date(2026, 12, 29)
-NAMES = ('Manuel Augusto Crespo', 'Luciano António Crespo', 'Maria do Carmo da Cruz',
+NAMES = ('Manuel Augusto', 'Luciano António Crespo', 'Maria do Carmo da Cruz',
          'João', 'Ana de Jesus')
 
 
@@ -80,7 +80,7 @@ class Views(unittest.TestCase):
         family = tree.model(load_json(EXAMPLE))
         statuses = {person: tree.status(family['people'][person], family['sources'])
                    for person in ('P-0001', 'P-0002', 'P-0004')}
-        self.assertEqual({'P-0001': 'probable', 'P-0002': 'hypothesis', 'P-0004': 'documented'},
+        self.assertEqual({'P-0001': 'hypothesis', 'P-0002': 'hypothesis', 'P-0004': 'documented'},
                          statuses)
 
     def test_fan_centres_on_the_chosen_person(self):
@@ -117,19 +117,19 @@ class Privacy(unittest.TestCase):
         text = tree.generate(data, TODAY)
         self.assertIn('Bento', text)
         self.assertNotIn('Rita', text)
-        self.assertIn('1 pessoa viva não é mostrada', text)
+        self.assertIn('1 ficha(s) reservada(s)', text)
         with_living = tree.generate(data, TODAY, include_living=True)
         self.assertIn('Rita', with_living)
 
     def test_parent_of_someone_born_over_the_limit_counts_as_deceased(self):
-        data = test_family([{'id': 'P-0002', 'name': 'Rita', 'sex': 'F', 'events': []}],
+        data = test_family([{'id': 'P-0002', 'name': 'Rita', 'sex': 'F', 'historical': True, 'events': []}],
                                  [{'id': 'F-0001', 'wife_id': 'P-0002', 'children': ['P-0001']}])
         family = tree.model(data)
         self.assertTrue(tree.deceased(family['people']['P-0002'], family, TODAY))
 
     def test_footer_states_the_limit_and_the_date(self):
         text = COMMITTED.read_text(encoding='utf-8')
-        self.assertIn(f'nasceu há menos de {tree.LIVING_LIMIT} anos', text)
+        self.assertIn(f'mais de {tree.LIVING_LIMIT} anos', text)
         self.assertRegex(text, r'Limite aplicado em \d{4}-\d{2}-\d{2}')
 
 

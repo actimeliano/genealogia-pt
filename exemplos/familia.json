@@ -1,26 +1,29 @@
 {
-  "title": "Duas famílias de exemplo, sem ligação entre si: uma com filiação documentada por índice, outra com pai não nomeado no assento.",
+  "title": "Duas famílias de exemplo, sem ligação entre si: uma filiação indicada num índice e um batismo sem pai nomeado.",
   "sources": [
     {
       "id": "1",
       "title": "Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)",
       "author": "Arquivo Distrital de Viana do Castelo",
       "publication": "PT/ADVCT/PRQ/PMNC17/001/00026/000018",
-      "note": "Assento n.º 18/1875. Dados lidos na ficha do GeneaPT, https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/ (consultado em 2026-12-29). Nível: registo. Imagem não lida."
+      "note": "Assento n.º 18/1875. Dados lidos na ficha do GeneaPT, https://paroquiais.genea.pt/pt/ato/ae2xqs1waqw6a/ (consultado em 2026-12-29). Nível: registo. Imagem não lida.",
+      "level": "record",
+      "public": true
     },
     {
       "id": "2",
       "title": "Livro de registo de baptismos de 1900, Paróquia de Oleiros",
       "author": "Arquivo Distrital de Castelo Branco",
       "publication": "PT/ADCTB/PRQ/POLR08/001/00012",
-      "note": "Cota POLR08/1/Liv12B Cx 10. Assento n.º 2, fl. 1v. Imagem: https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217 (consultado em 2026-12-29). Nível: imagem."
+      "note": "Cota POLR08/1/Liv12B Cx 10. Assento n.º 2, fl. 1v. Imagem: https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217 (consultado em 2026-12-29). Nível: imagem.",
+      "level": "image",
+      "public": true
     }
   ],
   "people": [
     {
       "id": "P-0001",
       "name": "Manuel Augusto",
-      "surname": "Crespo",
       "sex": "M",
       "events": [
         {
@@ -47,14 +50,16 @@
       "name": "Luciano António",
       "surname": "Crespo",
       "sex": "M",
-      "events": []
+      "events": [],
+      "historical": true
     },
     {
       "id": "P-0003",
       "name": "Maria do Carmo",
       "surname": "da Cruz",
       "sex": "F",
-      "events": []
+      "events": [],
+      "historical": true
     },
     {
       "id": "P-0004",
@@ -94,12 +99,56 @@
       "id": "F-0001",
       "husband_id": "P-0002",
       "wife_id": "P-0003",
-      "children": ["P-0001"]
+      "children": [
+        "P-0001"
+      ],
+      "parentage": [
+        {
+          "child": "P-0001",
+          "parent": "P-0002",
+          "citations": [
+            {
+              "source": "1",
+              "page": "assento n.º 18/1875",
+              "origin": "PT/ADVCT/PRQ/PMNC17/001/00026/000018",
+              "kind": "indirect"
+            }
+          ]
+        },
+        {
+          "child": "P-0001",
+          "parent": "P-0003",
+          "citations": [
+            {
+              "source": "1",
+              "page": "assento n.º 18/1875",
+              "origin": "PT/ADVCT/PRQ/PMNC17/001/00026/000018",
+              "kind": "indirect"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "F-0002",
       "wife_id": "P-0005",
-      "children": ["P-0004"]
+      "children": [
+        "P-0004"
+      ],
+      "parentage": [
+        {
+          "child": "P-0004",
+          "parent": "P-0005",
+          "citations": [
+            {
+              "source": "2",
+              "page": "fl. 1v, assento n.º 2",
+              "origin": "PT/ADCTB/PRQ/POLR08/001/00012 · fl. 1v, assento n.º 2",
+              "kind": "direct"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

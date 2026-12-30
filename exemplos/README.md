@@ -26,7 +26,7 @@ importa sem avisos é melhor do que um que parece bem e perde gente.
 Um exemplo com trinta pessoas não se lê. Estes têm cinco pessoas e duas famílias, e mostram as duas
 situações que interessam:
 
-1. **Filiação documentada por índice** — Manuel Augusto Crespo, filho de Luciano António Crespo e Maria
+1. **Filiação indicada num índice** — Manuel Augusto, filho de Luciano António Crespo e Maria
    do Carmo da Cruz. Nível de leitura: `registo`. A imagem não foi lida.
 2. **Pai não nomeado** — João, filho de Ana de Jesus, sem pai no assento. A família `F-0002` tem só
    mulher e filho, e é assim que deve ficar.

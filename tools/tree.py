@@ -10,15 +10,9 @@ The file has three views (fan, cards and timeline), with the CSS and
 JavaScript embedded and no external requests. There is no map: the schema does not
 store coordinates and no latitude is invented.
 
-Every link and every fact carries the status the method gives it: documented
-when the source was read from the image, probable when only an index or a
-transcription says so, hypothesis when only the book's description or nothing does. The level
-is written in the source note (`Nível: imagem`); when it is missing, it counts as a
-hypothesis.
-
-Living people are not included. Included are those with a death record, those born more than 110
-years ago, and those who are the father or mother of someone born more than 110 years ago. The rest
-are left out and counted in the footer. `--include-living` shows everything.
+Parentage is assessed per child and parent. A person's own events do not prove
+either link. The default HTML is a filtered draft for review. --include-living
+creates a private copy, including transcriptions and unreviewed sources.
 """
 
 from __future__ import annotations
@@ -32,6 +26,13 @@ import sys
 from html import escape as esc
 from pathlib import Path
 
+if __package__:
+    from .gedcom import gedcom_date, validate
+    from .kinship import evidence, relationship
+else:
+    from gedcom import gedcom_date, validate
+    from kinship import evidence, relationship
+
 ROOT = Path(__file__).resolve().parent.parent
 LIVING_LIMIT = 110
 GENERATIONS = 4
@@ -41,7 +42,8 @@ WEIGHT = {'image': 0, 'record': 1, 'catalog': 2, 'information': 3, 'blocked': 4}
 STATUS_CLASSES = {'documented': 'status--documented', 'probable': 'status--probable',
            'hypothesis': 'status--hypothesis'}
 # Portuguese labels for the status values, as shown on the page.
-STATUS_LABELS = {'documented': 'documentado', 'probable': 'provável', 'hypothesis': 'hipótese'}
+STATUS_LABELS = {'documented': 'documentado', 'probable': 'provável', 'hypothesis': 'hipótese',
+                 'conflict': 'em conflito'}
 # Level words as written in Portuguese source notes ("Nível: registo"), as regex fragments.
 NOTE_LEVELS = {'image': 'imagem', 'record': 'registo', 'catalog': 'cat[áa]logo',
                'information': 'informa[çc][ãa]o', 'blocked': 'bloqueado'}
@@ -99,25 +101,68 @@ def years(person: dict, types: tuple[str, ...]) -> tuple[int | None, int | None]
     return first, last
 
 
+def upper_date(fact: dict) -> tuple[int, int, int] | None:
+    """Conservative upper bound. An open or approximate date has no safe end."""
+    value = fact.get('date', '').strip()
+    qualifier = fact.get('qualifier', 'exact')
+    if not value or qualifier in ('after', 'approximate'):
+        return None
+    try:
+        gedcom_date(value, qualifier)
+    except ValueError:
+        return None
+    match = RE_DATE.fullmatch(value) or RE_ISO.fullmatch(value)
+    if match:
+        return (int(match['ano']), int(match['mes']), int(match['dia']))
+    _, end, _ = read_date(value, qualifier)
+    return (end, 12, 31) if end else None
+
+
 def born_before_limit(person: dict, today: dt.date) -> bool:
-    _, last = years(person, ('birth', 'baptism'))
-    return last is not None and today.year - last >= LIVING_LIMIT
+    limit = (today.year - LIVING_LIMIT, today.month, today.day)
+    bounds = [upper_date(f) for f in person.get('events', [])
+              if f['type'] in ('birth', 'baptism')]
+    return bool(bounds) and all(end and end < limit for end in bounds)
 
 
 def deceased(person: dict, family: dict, today: dt.date) -> bool:
-    """Death record read, or old birth, or father/mother of someone born more than 110 years ago."""
-    death_event = event(person, ('death', 'burial'))
-    if death_event and death_event.get('date'):
-        return True
-    if born_before_limit(person, today):
-        return True
+    if person.get('private'):
+        return False
+    facts = person.get('events', [])
+    deaths = [f for f in facts if f['type'] in ('death', 'burial')]
+    if deaths:
+        now = (today.year, today.month, today.day)
+        ends = [upper_date(f) for f in deaths]
+        if not all(end and end <= now for end in ends):
+            return False
+        for birth in facts:
+            if birth['type'] not in ('birth', 'baptism'):
+                continue
+            start = read_date(birth.get('date', ''))[0]
+            if start and start > min(ends)[0]:
+                return False
+        return any(family['sources'].get(f.get('source'), {}).get('level') == 'image'
+                   for f in deaths) or born_before_limit(person, today)
+    if any(f['type'] in ('birth', 'baptism') for f in facts):
+        return born_before_limit(person, today)
+    # No birth data of their own. Only use a child's date if the link was
+    # actually documented, or if both the indexed claim and age were reviewed.
+    if any(f.get('date') and (not upper_date(f) or upper_date(f)[0] >= today.year - LIVING_LIMIT)
+           for f in facts):
+        return False
     return any(born_before_limit(family['people'][child], today)
+               and not family['people'][child].get('private')
+               and (link_status(family, child, person['id']) == 'documented'
+                    or (person.get('historical') is True
+                        and link_status(family, child, person['id']) != 'conflict'))
                for child in family['children'].get(person['id'], ()))
 
 
 def source_level(source: dict | None) -> str | None:
     if not source:
         return None
+    if source.get('level') in LEVELS:
+        return source['level']
     match = RE_LEVEL.search(source.get('note', ''))
     if not match:
         return None
@@ -136,7 +181,7 @@ def status(person: dict, sources: dict) -> str:
             best = min(best, WEIGHT[level])
     if best == 0:
         return 'documented'
-    return 'probable' if best == 1 else 'hypothesis'
+    return 'hypothesis'
 
 
 def note_url(source: dict | None) -> str:
@@ -144,38 +189,14 @@ def note_url(source: dict | None) -> str:
     return match.group().rstrip('.,;') if match else ''
 
 
-def validate(data: dict) -> list[str]:
-    """Problems that prevent generating an honest tree."""
-    problems: list[str] = []
-    people = data.get('people') or []
-    if not people:
-        problems.append('no people')
-    ids = [p.get('id') for p in people]
-    for identifier in ids:
-        if not re.fullmatch(r'P-\d{4}', identifier or ''):
-            problems.append(f'invalid person identifier: {identifier!r}')
-    if len(set(ids)) != len(ids):
-        problems.append('duplicate person identifiers')
-    known = set(ids)
-    for family in data.get('families') or []:
-        for key in ('husband_id', 'wife_id'):
-            reference = family.get(key)
-            if reference and reference not in known:
-                problems.append(f"{family.get('id')}: {key} points to {reference}, which does not exist")
-        for child in family.get('children') or []:
-            if child not in known:
-                problems.append(f"{family.get('id')}: child {child} does not exist")
-    sources = {source.get('id') for source in data.get('sources') or []}
-    for person in people:
-        for fact in person.get('events') or []:
-            if fact.get('source') and fact['source'] not in sources:
-                problems.append(f"{person.get('id')}: the fact cites source {fact['source']}, which is not in the file")
-    return problems
+def link_status(family: dict, child: str, parent: str) -> str:
+    return relationship(family['evidence'].get((child, parent), []), family['sources'])
 
 
 def model(data: dict) -> dict:
     """Relationship indexes, so they are not recomputed in every view."""
-    family = {'people': {p['id']: p for p in data['people']},
+    family = {'evidence': evidence(data), 'private_view': False,
+              'people': {p['id']: p for p in data['people']},
                'sources': {f['id']: f for f in data.get('sources') or []},
                'father': {}, 'mother': {}, 'children': {}, 'spouses': {}, 'siblings': {}}
     for union in data.get('families') or []:
@@ -230,7 +251,11 @@ def choose_root(family: dict, show: list[str], requested: str | None) -> str:
 
 
 def name(person: dict) -> str:
-    return ' '.join(part for part in (person.get('name'), person.get('surname')) if part)
+    given = person['name'].strip()
+    surname = person.get('surname', '').strip()
+    if not surname or given.endswith(' ' + surname) or given == surname:
+        return given
+    return f'{given} {surname}'
 
 
 # --------------------------------------------------------------------------- fan
@@ -265,6 +290,9 @@ def fan(family: dict, root: str, show: list[str], width: int = 780) -> str:
     father or mother, and it is that entry that has to be read.
     """
     slots = ancestors(family, root)
+    for slot in sorted(slots):
+        if slots[slot] not in show or (slot > 1 and slot // 2 not in slots):
+            del slots[slot]
     radius0, step = 54.0, 64.0
     center_x, center_y = width / 2, 356.0
     pieces = [f'<svg class="fan" viewBox="0 0 {width} 380" role="img" '
@@ -281,7 +309,7 @@ def fan(family: dict, root: str, show: list[str], width: int = 780) -> str:
         a1 = math.pi + math.pi * (slot - wide + 1) / wide
         inner = radius0 + step * (generation - 1)
         outer = radius0 + step * generation
-        link = status(family['people'][slots[slot // 2]], family['sources'])
+        link = link_status(family, slots[slot // 2], slots[slot])
         pieces.append(
             f'<path class="slice {link} {_branch(slot, generation)}" '
             f'd="{_slice(inner, outer, a0, a1, center_x, center_y)}">'
@@ -309,8 +337,9 @@ def fan(family: dict, root: str, show: list[str], width: int = 780) -> str:
 
 LEGEND_STATUSES = (
     ('documented', 'linha cheia', 'o assento foi lido na imagem.'),
-    ('probable', 'linha tracejada', 'só um índice ou uma transcrição o diz.'),
-    ('hypothesis', 'linha pontilhada', 'só a descrição do livro, ou nada.'),
+    ('probable', 'linha tracejada', 'há indícios de pelo menos dois originais independentes.'),
+    ('conflict', 'linha dupla interrompida', 'há uma contradição por resolver.'),
+    ('hypothesis', 'linha pontilhada', 'a prova da filiação é insuficiente.'),
 )
 
 
@@ -333,7 +362,10 @@ def _fact(family: dict, fact: dict) -> str:
     source = family['sources'].get(fact.get('source'))
     level = source_level(source)
     _, _, date_text = read_date(fact.get('date', ''), fact.get('qualifier', 'exact'))
-    citation = esc((source or {}).get('title') or 'sem fonte')
+    if not family['private_view'] and not (source or {}).get('public'):
+        source = None
+        fact = {'type': fact['type']}
+    citation = esc((source or {}).get('title') or 'sem referência pública')
     if fact.get('page'):
         citation += f"<br>{esc(fact['page'])}"
     fact_status = esc(LEVEL_LABELS[level] if level else 'sem nível')
@@ -354,7 +386,22 @@ def _relatives(family: dict, show: list[str], key: str, person_id: str, label: s
     names = [family['people'][other] for other in targets if other in show]
     if not names:
         return ''
-    items = ''.join(f'<li><a href="#{esc(other["id"])}">{esc(name(other))}</a></li>' for other in names)
+    def item(other):
+        target = other['id']
+        label = f'<a href="#{esc(target)}">{esc(name(other))}</a>'
+        if key in ('father', 'mother', 'children'):
+            child, parent = (target, person_id) if key == 'children' else (person_id, target)
+            label += ' · ' + STATUS_LABELS[link_status(family, child, parent)]
+            for ref in family['evidence'].get((child, parent), []):
+                source = family['sources'][ref['source']]
+                if family['private_view'] or source.get('public'):
+                    title = source.get('title') or ref['source']
+                    label += f'<br><small>{esc(title)} · {esc(ref["page"])}</small>'
+                if family['private_view'] and ref.get('transcription'):
+                    label += f'<blockquote>{esc(ref["transcription"])}</blockquote>'
+        return f'<li>{label}</li>'
+
+    items = ''.join(item(other) for other in names)
     return f'<div class="relatives"><h4>{label}</h4><ul>{items}</ul></div>'
 
 
@@ -407,12 +454,12 @@ def timeline(family: dict, show: list[str]) -> tuple[str, str]:
     document: a bar running to the end of the axis would say the person was living there.
     """
     births = [years(family['people'][pid], ('birth', 'baptism'))[0] for pid in show]
-    deaths = [years(family['people'][pid], ('death', 'burial'))[1] for pid in show]
     with_date = [year for year in births if year]
     if not with_date:
         return '<p class="empty">Nenhuma pessoa desta árvore tem data de nascimento.</p>', ''
     start = min(with_date) - 2
-    end = max([year for year in deaths if year] + with_date) + 2
+    last = [last_year(family['people'][pid]) for pid in show]
+    end = max([year for year in last if year] + with_date) + 2
     wide = max(1, end - start)
 
     lines, undated = [], []
@@ -431,8 +478,8 @@ def timeline(family: dict, show: list[str]) -> tuple[str, str]:
             f'<li class="life {person_status}" data-birth="{first}" '
             f'data-death="{death or ""}" data-name="{esc(name(person))}">'
             f'<a class="who" href="#{esc(person_id)}">{esc(name(person))}</a>'
-            f'<span class="bar bar--{person_status}" style="left:{left:.2f}%;'
-            f'width:{width:.2f}%"><span></span></span>'
+            f'<span class="bar bar--{person_status}"><span style="left:{left:.2f}%;'
+            f'width:{width:.2f}%"></span></span>'
             f'<span class="dates">{first}–{death or "?"}</span></li>')
 
     control = (f'<div class="control"><label for="year">Ano</label>'
@@ -529,6 +576,17 @@ border-radius:2px;min-width:6rem}
 footer{border-top:1px solid var(--line);padding:1.2rem;font-family:var(--sans);
 font-size:.78rem;color:var(--ink-faint)}
 footer p{margin:.2rem 0}
+.slice.conflict{stroke:#f6cb49;stroke-width:4;stroke-dasharray:8 3 2 3}
+.legend .sample.conflict{border-top:4px double var(--seal)}
+.card,.citation,.relatives{overflow-wrap:anywhere;min-width:0}
+@media (max-width:38rem){
+main{padding:0 .7rem 2rem}.card{padding:.75rem}
+.life{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.life .bar{grid-column:1/-1;grid-row:2;min-width:0;overflow:hidden}
+.life .dates{grid-column:2;grid-row:1}
+table.facts{display:block;overflow-x:auto}
+.control input[type=range]{min-width:0}
+}
 @media print{nav.views{display:none}section[hidden]{display:block}body{background:#fff}}
 """
 
@@ -547,6 +605,7 @@ if (year) {
   const joinNames = (names) => names.join(', ');
   const update = () => {
     const value = Number(year.value);
+    let bornCount = 0;
     const certain = [];
     const noDeath = [];
     lives.forEach(row => {
@@ -555,6 +614,7 @@ if (year) {
       const born = bornYear <= value;
       row.classList.toggle('living', born && (!diedYear || value <= diedYear));
       if (!born) return;
+      bornCount++;
       if (diedYear && value <= diedYear) certain.push(row.dataset.name);
       if (!diedYear) noDeath.push(row.dataset.name);
     });
@@ -567,6 +627,7 @@ if (year) {
     }
     who.textContent = parts.length
       ? `Em ${value}: ${parts.join('. ')}.`
+      : bornCount ? `Em ${value} já tinham falecido todas as pessoas com nascimento conhecido.`
       : `Em ${value} nenhuma das pessoas com data conhecida tinha nascido.`;
   };
   year.addEventListener('input', update);
@@ -615,7 +676,11 @@ def page(title: str, body: str, footer: str) -> str:
 
 def generate(data: dict, today: dt.date, root: str | None = None,
           include_living: bool = False) -> str:
+    problems = validate(data)
+    if problems:
+        raise ValueError('\n'.join(problems))
     family = model(data)
+    family['private_view'] = include_living
     show, omitted = visible(family, today, include_living)
     if not show:
         raise SystemExit('No person can be shown: all are without a death record and younger than '
@@ -634,8 +699,8 @@ def generate(data: dict, today: dt.date, root: str | None = None,
 </section>
 <section id="cards" hidden>
 <h2>Fichas</h2>
-<p class="small">Cada facto com a sua citação e o nível que se alcançou. Um parentesco sem
-documento não entra na árvore; fica na lista de pistas.</p>
+<p class="small">O selo da ficha resume os factos pessoais. A prova de cada filiação aparece junto ao familiar.
+Confirme a identidade e a independência das fontes antes de avançar.</p>
 {cards(family, show)}
 </section>
 <section id="timeline" hidden>
@@ -644,18 +709,16 @@ documento não entra na árvore; fica na lista de pistas.</p>
 {lives_list}
 </section>"""
 
-    living_note = '' if include_living else (
-        f'{omitted} pessoa{"" if omitted == 1 else "s"} viva{"" if omitted == 1 else "s"} '
-        f'não {"é mostrada" if omitted == 1 else "são mostradas"}'
-        if omitted else 'Nenhuma pessoa ficou de fora por estar viva')
-    footer = (f'<p>{esc(living_note)}. Limite aplicado em {today.isoformat()}: quem não tem óbito, '
-              f'nasceu há menos de {LIVING_LIMIT} anos, ou não é pai nem mãe de quem nasceu há '
-              f'mais de {LIVING_LIMIT} anos.</p>'
+    living_note = ('Cópia privada com pessoas potencialmente vivas. Não publicar.' if include_living
+                   else f'{omitted} ficha(s) reservada(s). Limite aplicado em {today.isoformat()}: '
+                   f'mais de {LIVING_LIMIT} anos ou óbito documentado. Rever antes de publicar.')
+    footer = (f'<p>{esc(living_note)}</p>'
               f'<p>Gerado por <code>tools/tree.py</code> a partir do JSON da família, sem '
               f'geocodificação e sem dados inventados. Nenhum pedido externo: o CSS e o '
               f'JavaScript estão neste ficheiro.</p>'
               '<p>Um leque não é uma prova. Abra a ficha, leia a citação, e vá à imagem.</p>')
-    return page(data.get('title', 'Árvore de família').split(':')[0].strip()[:90], body, footer)
+    title = data.get('title', 'Árvore de família')[:90] if include_living else 'Árvore de família'
+    return page(title, body, footer)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -678,6 +741,8 @@ def main(argv: list[str] | None = None) -> int:
     today = args.today or dt.date.today()
     text = generate(data, today, args.root, args.include_living)
     destination = args.output or args.source.with_suffix('.html')
+    if destination.resolve() == args.source.resolve():
+        ap.error('the output would replace the input')
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding='utf-8', newline='\n')
     print(f'wrote {destination} ({len(text.encode("utf-8")) / 1024:.0f} KB, '
