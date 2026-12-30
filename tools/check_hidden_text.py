@@ -28,7 +28,8 @@ FOLDERS = ('metodo', 'casos', 'fontes', 'skills', 'integrations',
           'tools/templates', 'tools/assets', 'exemplos', 'schemas')
 
 # The loose files at the root that also go into an assistant.
-FILES = ('README.md', 'README.en.md', 'AGENTS.md', 'PROTOCOLO.md', 'CONTRIBUTING.md')
+FILES = ('README.md', 'README.en.md', 'AGENTS.md', 'PROTOCOLO.md', 'CONTRIBUTING.md',
+         'INVESTIGACAO.md')
 
 # Where a passage can be hidden from whoever reads the page. A .css file hides text
 # on purpose and does not count: the small-screen rules use display:none.

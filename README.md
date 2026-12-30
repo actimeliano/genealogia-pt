@@ -7,15 +7,32 @@ gratuita e no telemóvel.
 
 > **Nenhum nome entra na árvore sem rasto.**
 
-O sítio publicado a partir daqui chama-se **Caderneta** — uma caderneta de campo, com as páginas por
-onde se procurou. O repositório fica com o nome que descreve o que é.
+Este fork desenvolve o [Genealogia PT de Tomás Santos](https://github.com/TomasVSantos/genealogia-pt).
+O sítio **Caderneta** pertence ao projecto original. Nesta versão pode retomar
+uma investigação com várias raízes, ver a prova de cada filiação e gerar um plano privado.
 
 [English version](README.en.md) · [Método](metodo/README.md) · [Fontes](fontes/) · [Casos](casos/) ·
 [Protocolo](PROTOCOLO.md)
 
 ---
 
-## Investigação com uma árvore existente
+## Retomar a investigação neste fork
+
+Copie o pedido abaixo para trabalhar sobre uma árvore já iniciada. Pode começar
+com um ramo anonimizado. Nunca publique os ficheiros da família no GitHub.
+
+```text
+Usa https://github.com/actimeliano/genealogia-pt e começa por INVESTIGACAO.md,
+PROTOCOLO.md e metodo/05-prova.md da mesma versão. Se faltar algum, identifica-o.
+Retoma o diário e a árvore disponíveis. Começa pelos ramos directos mais curtos.
+Para cada progenitor, distingue a pessoa do homónimo e separa o que foi lido na
+imagem do que vem de um índice ou de outra cópia. Transcreve o trecho relevante
+com cota e localizador. Regista também onde procuraste sem resultado.
+Se houver provas contrárias, conserva as duas leituras e identifica o documento
+que as pode distinguir. Avança apenas pelos elos documentados. No fim, indica
+o que mudou, o que continua em aberto e o próximo documento a procurar por ramo.
+Mantém os dados familiares, as transcrições e os pedidos em privado.
+```
 
 O [roteiro de investigação](INVESTIGACAO.md) mostra como verificar cada filiação,
 encontrar o primeiro elo por provar e preparar uma cópia para revisão. Os ficheiros
@@ -35,7 +52,7 @@ Este projecto faz o contrário. Ensina um assistente de conversa a conduzir uma 
 portuguesa — entrevista, território, nomes, paleografia, prova, diário, GEDCOM — e ensina-o a parar
 quando não sabe.
 
-## Começar em três minutos
+## Começar do zero com o método original
 
 1. **Abra uma conversa nova** no ChatGPT ou no Claude.
 2. **Mande isto, tal e qual.** Começa pelo endereço; o resto diz ao assistente o que abrir
@@ -156,9 +173,9 @@ O que está verificado está marcado com data. O que não está, está dito:
 [`fontes/a-verificar.md`](fontes/a-verificar.md) lista as pistas que ainda não foram confirmadas — os
 arquivos diocesanos, os destinos de emigração, os fundos notariais, a imprensa local.
 
-O sítio está publicado em [tomasvsantos.github.io/genealogia-pt](https://tomasvsantos.github.io/genealogia-pt/),
-gerado em [`docs/`](docs/) a cada push para `main`. Não foi enviado anúncio nenhum: o sítio existe, o
-anúncio continua a depender de autorização.
+Consulte a [Caderneta original](https://tomasvsantos.github.io/genealogia-pt/) para o método de base.
+Para usar as alterações deste fork, descarregue o repositório e abra `docs/index.html`
+ou `docs/fontes/index.html` localmente. Os exemplos da árvore ficam em `exemplos/`.
 
 ## Contribuir
 

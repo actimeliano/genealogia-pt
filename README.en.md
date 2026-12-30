@@ -7,8 +7,10 @@ phone.
 
 > **No name enters the tree without a trail.**
 
-The site published from here is called **Caderneta** — a field notebook, with the pages you searched.
-The repository keeps the descriptive name.
+This fork builds on [Genealogia PT by Tomás Santos](https://github.com/TomasVSantos/genealogia-pt).
+The [research guide](INVESTIGACAO.md) covers separate parentage claims, private
+multi-root research plans and conservative exports. Keep family records outside
+version control. Open `docs/fontes/index.html` locally to search this fork's directory.
 
 [Versão portuguesa](README.md) · [Method](metodo/en/) · [Sources](fontes/) · [Cases](casos/) ·
 [Protocol](PROTOCOLO.md)
@@ -28,7 +30,7 @@ This project does the opposite. It teaches a chat assistant to run a Portuguese 
 interview, territory, names, palaeography, evidence, research log, GEDCOM — and teaches it to stop
 when it does not know.
 
-## Start in three minutes
+## Start from scratch with the original method
 
 1. **Open a new chat** in ChatGPT or Claude.
 2. **Send this, as it is.** It starts with the address; the rest tells the assistant what to open
@@ -145,10 +147,8 @@ not an embarrassment.
 - **Not verified yet:** diocesan archives, most emigration destinations, notarial fonds, local press.
   Listed openly in [`fontes/a-verificar.md`](fontes/a-verificar.md).
 
-The site is published at
-[tomasvsantos.github.io/genealogia-pt](https://tomasvsantos.github.io/genealogia-pt/), generated into
-[`docs/`](docs/) on every push to `main`. No announcement has been sent: the site exists, the
-announcement still waits for the author's approval.
+The [Caderneta site](https://tomasvsantos.github.io/genealogia-pt/) is maintained by the original project.
+This fork's generated pages are in [docs/](docs/).
 
 ## Contributing
 
