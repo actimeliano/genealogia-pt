@@ -69,4 +69,9 @@ for (const [value,message,living] of [[1879,"tinha nascido",false], [1880,"vivia
 row.dataset.death = "";
 year.handlers.input();
 check(who.textContent.includes("sem óbito conhecido"), "unknown death");
+const second = element({birth:"1960", death:"2000", name:"B"});
+row.dataset.death = "1950";
+const gap = dom({year, "who-lived":who, "year-output":output}, {".life":[row, second]});
+new Function("document", script)(gap);
+check(who.textContent.includes("não há pessoas com vida registada"), "gap between two lives");
 console.log(count + " checks passed");

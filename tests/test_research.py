@@ -1,5 +1,7 @@
 """Regression cases for the research workflow, all examples local."""
 import datetime as dt
+import json
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -75,11 +77,30 @@ class Integrity(unittest.TestCase):
                                          'source': '1', 'page': 'teste'}
         self.assertIn('1 MARR\r\n2 DATE BEF 1874\r\n2 SOUR @S1@\r\n3 PAGE teste', gedcom.generate(d))
 
+    def test_explicit_marriage_survives_strict_export(self):
+        d = example()
+        d['families'][0]['marriage'] = dict(source='1', page='teste')
+        text = gedcom.generate(d, confirmed_only=True)
+        self.assertIn('0 @F0001@ FAM', text)
+        self.assertNotIn('1 CHIL @P0001@', text)
+
+    def test_hardlinked_output_cannot_replace_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'family.json'
+            out = Path(tmp) / 'output'
+            src.write_text(json.dumps(example()), encoding='utf-8')
+            out.hardlink_to(src)
+            for module, option in ((tree, '-o'), (gedcom, '--out')):
+                with self.assertRaises(SystemExit) as exc:
+                    module.main([str(src), option, str(out)])
+                self.assertEqual(2, exc.exception.code)
+                self.assertEqual(example(), load_json(src))
+
     def test_strict_export(self):
         d = example()
         text = gedcom.generate(d, confirmed_only=True)
         self.assertNotIn('1 CHIL @P0001@', text)
-        self.assertNotIn('1 FAMC @F0001@', text)
+        self.assertNotIn('@F0001@', text)
         self.assertIn('1 CHIL @P0004@', text)
         self.assertEqual(example(), d)
 
@@ -108,6 +129,11 @@ class Research(unittest.TestCase):
         self.citations.append(copy)
         self.assertEqual('hypothesis', self.status())
 
+    def test_co_parents_are_not_automatically_spouses(self):
+        self.assertNotIn('Cônjuge', tree.generate(self.data, TODAY))
+        self.data['families'][0]['marriage'] = dict(date='1874')
+        self.assertIn('Cônjuge', tree.generate(self.data, TODAY))
+
     def test_conflict_overrides_direct(self):
         self.citations[0].update(source='2', kind='direct')
         self.assertEqual('documented', self.status())
@@ -115,6 +141,20 @@ class Research(unittest.TestCase):
         self.citations.append(dict(self.citations[0], kind='against'))
         self.assertEqual('conflict', self.status())
         self.assertEqual('conflict', plan(self.data, ['P-0001'])[0]['status'])
+
+    def test_relabelled_copy_at_same_location(self):
+        first = self.citations[0]
+        self.citations.append(dict(first, origin='B', page='  ' + first['page'].upper()))
+        self.assertEqual('hypothesis', self.status())
+        self.assertIn('conflicting origins', ' '.join(tree.validate(self.data)))
+
+    def test_cli_with_two_roots(self):
+        result = subprocess.run([sys.executable, 'tools/plan.py', 'exemplos/familia.json',
+                                 '--root', 'P-0001', '--root', 'P-0004', '--json'],
+                                cwd=ROOT, capture_output=True, check=True, timeout=15)
+        tasks = json.loads(result.stdout)
+        self.assertEqual(5, len(tasks))
+        self.assertEqual({'P-0001', 'P-0004', 'P-0005'}, {t['child'] for t in tasks})
 
     def test_stops_at_first_gap(self):
         tasks = plan(self.data, ['P-0001'])
@@ -150,6 +190,14 @@ class Privacy(unittest.TestCase):
         for value in ('?', '2027', '2026-12-31', '30/02/1900'):
             p = {'id': 'P-0001', 'events': [dict(type='death', date=value, source='2')]}
             self.assertFalse(tree.deceased(p, tree.model(example()), TODAY))
+
+    def test_impossible_birth_and_death_in_same_year(self):
+        d = tree.model(example())
+        for date, qualifier in [('2026-08-01', 'exact'), ('2026', 'after'), ('2026-01-03', 'after')]:
+            p = {'id': 'P-0001', 'events': [
+                dict(type='birth', date=date, qualifier=qualifier),
+                dict(type='death', date='2026-01-03', source='2')]}
+            self.assertFalse(tree.deceased(p, d, TODAY))
 
     def test_manual_hide_and_free_text(self):
         d = example()

@@ -13,9 +13,14 @@ LEVELS = ('image', 'record', 'catalog', 'information', 'blocked')
 ROLES = ('husband_id', 'wife_id')
 
 
+def normalized(value: str) -> str:
+    return ' '.join(unicodedata.normalize('NFC', value).casefold().split())
+
+
 def relationship(citations: list[dict], sources: dict) -> str:
     """A claim is about one parent. Origins are records, not sites or copies."""
     origins = set()
+    locations = set()
     direct = False
     for citation in citations:
         if citation['kind'] == 'against':
@@ -28,11 +33,11 @@ def relationship(citations: list[dict], sources: dict) -> str:
             continue
         if level == 'image' and citation['kind'] == 'direct':
             direct = True
-        origin = unicodedata.normalize('NFC', citation['origin'])
-        origins.add(' '.join(origin.casefold().split()))
+        origins.add(normalized(citation['origin']))
+        locations.add((citation['source'], normalized(citation['page'])))
     if direct:
         return 'documented'
-    return 'probable' if len(origins) >= 2 else 'hypothesis'
+    return 'probable' if len(origins) >= 2 and len(locations) >= 2 else 'hypothesis'
 
 
 def evidence(data: dict) -> dict:
@@ -171,12 +176,18 @@ def validate_family(data: dict, parse_date) -> list[str]:
             citations = rows(claim, 'citations')
             if not citations:
                 problems.append(f'{fid}: missing citations')
+            locators = {}
             for citation in citations:
                 strings(citation, ('transcription',))
                 if (not all(present(citation.get(k)) for k in ('source', 'origin', 'page'))
                         or citation['source'] not in source_ids
                         or citation.get('kind') not in ('direct', 'indirect', 'against')):
                     problems.append(f'{fid}: invalid citation for {child} and {parent}')
+                    continue
+                key = (citation['source'], normalized(citation['page']))
+                origin = normalized(citation['origin'])
+                if locators.setdefault(key, origin) != origin:
+                    problems.append(f'{fid}: conflicting origins at the same source and page')
     for child, count in counts.items():
         if count > 1:
             problems.append(f'{child}: appears as a child in {count} families or repeated entries')

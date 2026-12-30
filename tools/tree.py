@@ -138,8 +138,17 @@ def deceased(person: dict, family: dict, today: dt.date) -> bool:
         for birth in facts:
             if birth['type'] not in ('birth', 'baptism'):
                 continue
-            start = read_date(birth.get('date', ''))[0]
-            if start and start > min(ends)[0]:
+            raw = birth.get('date', '').strip()
+            if not raw or birth.get('qualifier') == 'before':
+                continue
+            first = read_date(raw)[0]
+            match = RE_DATE.fullmatch(raw) or RE_ISO.fullmatch(raw)
+            earliest = ((first, int(match['mes']), int(match['dia'])) if match else
+                        (first, 1, 1))
+            if not first or earliest > min(ends):
+                return False
+            if birth.get('qualifier') == 'after' and (
+                    earliest if match else (first, 12, 31)) >= min(ends):
                 return False
         return any(family['sources'].get(f.get('source'), {}).get('level') == 'image'
                    for f in deaths) or born_before_limit(person, today)
@@ -200,7 +209,7 @@ def model(data: dict) -> dict:
                'sources': {f['id']: f for f in data.get('sources') or []},
                'father': {}, 'mother': {}, 'children': {}, 'spouses': {}, 'siblings': {}}
     for union in data.get('families') or []:
-        if union.get('husband_id') and union.get('wife_id'):
+        if union.get('marriage') and union.get('husband_id') and union.get('wife_id'):
             family['spouses'].setdefault(union['husband_id'], []).append(union['wife_id'])
             family['spouses'].setdefault(union['wife_id'], []).append(union['husband_id'])
         children = list(union.get('children') or [])
@@ -627,7 +636,8 @@ if (year) {
     }
     who.textContent = parts.length
       ? `Em ${value}: ${parts.join('. ')}.`
-      : bornCount ? `Em ${value} já tinham falecido todas as pessoas com nascimento conhecido.`
+      : bornCount === lives.length && bornCount ? `Em ${value} já tinham falecido todas as pessoas com nascimento conhecido.`
+      : bornCount ? `Em ${value} não há pessoas com vida registada nesse ano.`
       : `Em ${value} nenhuma das pessoas com data conhecida tinha nascido.`;
   };
   year.addEventListener('input', update);
@@ -741,7 +751,7 @@ def main(argv: list[str] | None = None) -> int:
     today = args.today or dt.date.today()
     text = generate(data, today, args.root, args.include_living)
     destination = args.output or args.source.with_suffix('.html')
-    if destination.resolve() == args.source.resolve():
+    if destination.exists() and destination.samefile(args.source):
         ap.error('the output would replace the input')
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding='utf-8', newline='\n')

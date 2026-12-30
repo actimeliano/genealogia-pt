@@ -133,6 +133,7 @@ def generate(data: dict, *, confirmed_only: bool = False) -> str:
             c for c in f.get('children', [])
             if all(state(c, f[r]) == 'documented' for r in ROLES if f.get(r))
         ]) for f in families]
+        families = [f for f in families if f['children'] or f.get('marriage')]
 
     child_family_of: dict[str, str] = {}
     spouse_families_of: dict[str, list[str]] = {}
@@ -242,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     destination = args.out or args.source.with_suffix('.ged')
-    if destination.resolve() == args.source.resolve():
+    if destination.exists() and destination.samefile(args.source):
         parser.error('the output would replace the input')
     destination.write_text(ged, encoding='utf-8', newline='')
     print(f'wrote {destination} ({len(ged)} bytes)')

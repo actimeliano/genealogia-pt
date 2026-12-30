@@ -59,7 +59,9 @@ seguinte usa a referência já publicada no [caso de Oleiros](casos/oleiros.md).
   Uma nota livre com a palavra «imagem» não eleva o estado da ligação.
 - `origin` é o identificador estável do acto original. Repita-o sem variantes
   no índice, no traslado e na árvore que copiou o mesmo registo. Uma ligação web
-  diferente não cria uma segunda testemunha. Documentos independentes exigem
+  diferente não cria uma segunda testemunha. Identifique separadamente cada acto
+  na mesma folha. Para um par filho–progenitor, a mesma fonte e o mesmo localizador
+  não podem apontar a duas origens diferentes. Documentos independentes exigem
   origens distintas e avaliação do informante.
 - `page` permite voltar ao trecho, com fólio, frente ou verso, número ou imagem.
   Conserve a grafia em `transcription`. Use `[?]` e `[ilegível]` onde necessário.
@@ -131,6 +133,7 @@ numa ligação auxiliar fica no relatório e não altera o nível da ficha princ
   `--confirmed-only` limita filiações, **mantém as pessoas e as fontes**. Se uma
   união tiver dois progenitores e apenas um estiver demonstrado, omite a ligação
   do filho à união inteira para não transmitir uma segunda filiação sem prova.
+  Sem filhos na exportação, só conserva a união se houver registo de casamento.
 - O GEDCOM normal é uma exportação de trabalho. Outros programas podem ignorar
   as notas de incerteza. Conserve o JSON como original. Não copie para o site
   ficheiros de trabalho, nem os guarde nos directórios de fontes e esquemas.
