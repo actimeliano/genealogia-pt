@@ -33,7 +33,7 @@ Two traps:
 | Label | Means | Example |
 | --- | --- | --- |
 | **Documented** | I read the document that says it, and I know where it is. | "Baptised 15/01/1900, fl. 1v, entry 2 (image read)." |
-| **Probable** | Several independent indicators agree, but the direct document is missing. | "Son of Ana de Jesus, probable: the 1981 death gives the same mother and the expected age." |
+| **Probable** | Several independent indicators agree, but the direct document is missing. | "If the death record names the same mother and the age fits, check the informants and seek the marriage." |
 | **Hypothesis** | A possible explanation, without enough indicators yet. | "Perhaps he emigrated to Brazil: the family spoke of an uncle in Brazil." |
 | **Discarded** | Tested and failed. | "Not João no. 1: born in Oleiros, not Vale dos Pinheiros, and the mother is a different woman." |
 
@@ -46,7 +46,7 @@ Do not pick the one you like. Analyse in writing, with five criteria.
 
 1. **Proximity to the fact.** Who wrote closer to the event? A baptism written the same day beats a
    death entry written sixty years later.
-2. **First-hand knowledge.** The priest saw the child and knew the mother. The 1981 clerk copied what
+2. **First-hand knowledge.** The priest saw the child and knew the mother. A civil registrar may rely on what
    he was told.
 3. **The author's interest.** A death entry declaring parentage serves inheritance; a baptism serves
    the sacrament. Interest shapes what gets written.

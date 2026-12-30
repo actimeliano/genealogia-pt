@@ -43,7 +43,7 @@ version. Structure: lines with a level number, a tag, and a value.
 1 GEDC
 2 VERS 5.5.1
 0 @P1@ INDI
-1 NAME João /de Jesus/
+1 NAME João
 1 SEX M
 1 BIRT
 2 DATE 26 NOV 1899

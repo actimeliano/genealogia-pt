@@ -18,6 +18,11 @@ import re
 import sys
 from pathlib import Path
 
+if __package__:
+    from .kinship import ROLES, evidence, relationship, validate_family
+else:
+    from kinship import ROLES, evidence, relationship, validate_family
+
 MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
          'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
@@ -50,6 +55,15 @@ def gedcom_date(text: str, qualifier: str = 'exact') -> str:
     text = (text or '').strip()
     if not text:
         return ''
+    span = re.fullmatch(r'([0-9]{4})\s*[–-]\s*([0-9]{4})', text)
+    if qualifier not in QUALIFIERS and qualifier != 'range':
+        raise ValueError(f'unknown date qualifier: {qualifier}')
+    if not text.isascii() and not span:
+        raise ValueError(f'unrecognised date: {text!r}')
+    if '0000' in text or (span and span[1] > span[2]):
+        raise ValueError(f'invalid year or reversed range: {text}')
+    if (qualifier == 'range' and not span) or (span and qualifier not in ('range', 'exact')):
+        raise ValueError(f'inconsistent date qualifier: {qualifier}')
     prefix = QUALIFIERS.get(qualifier, '')
 
     m = re.fullmatch(r'(\d{1,2})[/-](\d{1,2})[/-](\d{4})', text)
@@ -95,55 +109,31 @@ def _gedcom_name(person: dict) -> str:
 
 def validate(data: dict) -> list[str]:
     """Return the list of problems found. An empty list means valid."""
-    problems: list[str] = []
-    people = data.get('people', [])
-    families = data.get('families', [])
-
-    if not people:
-        problems.append('no people')
-
-    ids = [p.get('id') for p in people]
-    if len(ids) != len(set(ids)):
-        problems.append('duplicate person identifiers')
-    for i in ids:
-        if not re.fullmatch(r'P-\d{4}', i or ''):
-            problems.append(f'invalid identifier: {i!r}')
-
-    known = set(ids)
-    families_per_child: dict[str, int] = {}
-    for family in families:
-        family_id = family.get('id', '?')
-        if not re.fullmatch(r'F-\d{4}', family_id):
-            problems.append(f'invalid family identifier: {family_id!r}')
-        for key in ('husband_id', 'wife_id'):
-            ref = family.get(key)
-            if ref and ref not in known:
-                problems.append(f'{family_id}: {key} points to a person who does not exist ({ref})')
-        for child in family.get('children', []):
-            if child not in known:
-                problems.append(f'{family_id}: child does not exist ({child})')
-            families_per_child[child] = families_per_child.get(child, 0) + 1
-        if not family.get('husband_id') and not family.get('wife_id'):
-            problems.append(f'{family_id}: family without any spouse')
-
-    for person, n in families_per_child.items():
-        if n > 1:
-            problems.append(f'{person}: appears as a child in {n} families')
-
-    for person in people:
-        for event in person.get('events', []):
-            if 'date' in event:
-                try:
-                    gedcom_date(event['date'], event.get('qualifier', 'exact'))
-                except ValueError as error:
-                    problems.append(f'{person.get("id")}: {error}')
-    return problems
+    return validate_family(data, gedcom_date)
 
 
-def generate(data: dict) -> str:
+def generate(data: dict, *, confirmed_only: bool = False) -> str:
+    problems = validate(data)
+    if problems:
+        raise ValueError('\n'.join(problems))
     people = data['people']
     families = data.get('families', [])
     sources = data.get('sources', [])
+
+    claims = evidence(data)
+    source_index = {s['id']: s for s in sources}
+
+    def state(child, parent):
+        return relationship(claims.get((child, parent), []), source_index)
+
+    # GEDCOM connects each child to the whole union. Never silently add an
+    # unverified second parent when a strict export was requested.
+    if confirmed_only:
+        families = [dict(f, children=[
+            c for c in f.get('children', [])
+            if all(state(c, f[r]) == 'documented' for r in ROLES if f.get(r))
+        ]) for f in families]
+        families = [f for f in families if f['children'] or f.get('marriage')]
 
     child_family_of: dict[str, str] = {}
     spouse_families_of: dict[str, list[str]] = {}
@@ -163,7 +153,6 @@ def generate(data: dict) -> str:
         '2 VERS 5.5.1',
         '2 FORM LINEAGE-LINKED',
         '1 CHAR UTF-8',
-        f'1 DATE {gedcom_date("2026-12-29")}',
     ]
 
     for source in sources:
@@ -205,15 +194,27 @@ def generate(data: dict) -> str:
             lines.append(f'1 WIFE {_xref(family["wife_id"])}')
         for child in family.get('children', []):
             lines.append(f'1 CHIL {_xref(child)}')
+        for child in family.get('children', []):
+            for role in ROLES:
+                parent = family.get(role)
+                if not parent:
+                    continue
+                lines.append(f'1 NOTE Filiação {child} / {parent} [{state(child, parent)}]')
+                for ref in claims.get((child, parent), []):
+                    lines.append(f'1 SOUR {_xref("S" + ref["source"])}')
+                    lines.append(f'2 PAGE {_clean(ref["page"])}')
+                    lines.append(f'2 NOTE {child} / {parent} [{ref["kind"]}]')
         marriage = family.get('marriage') or {}
-        if marriage.get('date') or marriage.get('place'):
+        if marriage:
             lines.append('1 MARR')
             if marriage.get('date'):
-                lines.append(f'2 DATE {gedcom_date(marriage["date"])}')
+                lines.append(f'2 DATE {gedcom_date(marriage["date"], marriage.get("qualifier", "exact"))}')
             if marriage.get('place'):
                 lines.append(f'2 PLAC {_clean(marriage["place"])}')
             if marriage.get('source'):
                 lines.append(f'2 SOUR {_xref("S" + str(marriage["source"]))}')
+                if marriage.get('page'):
+                    lines.append(f'3 PAGE {_clean(marriage["page"])}')
 
     lines.append('0 TRLR')
     return '\r\n'.join(lines) + '\r\n'
@@ -224,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('source', type=Path, help='family JSON file')
     parser.add_argument('--out', type=Path, default=None, help='output .ged file')
     parser.add_argument('--check', action='store_true', help='validate without writing')
+    parser.add_argument('--confirmed-only', action='store_true',
+                        help='omit child links unless all listed parents are documented')
     args = parser.parse_args(argv)
 
     data = json.loads(args.source.read_text(encoding='utf-8'))
@@ -233,13 +236,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f'ERROR: {p}', file=sys.stderr)
         return 1
 
-    ged = generate(data)
+    ged = generate(data, confirmed_only=args.confirmed_only)
     if args.check:
         print(f'{args.source}: {len(data["people"])} people, '
               f'{len(data.get("families", []))} families, no problems')
         return 0
 
     destination = args.out or args.source.with_suffix('.ged')
+    if destination.exists() and destination.samefile(args.source):
+        parser.error('the output would replace the input')
     destination.write_text(ged, encoding='utf-8', newline='')
     print(f'wrote {destination} ({len(ged)} bytes)')
     return 0

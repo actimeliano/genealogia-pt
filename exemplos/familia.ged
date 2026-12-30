@@ -6,7 +6,6 @@
 2 VERS 5.5.1
 2 FORM LINEAGE-LINKED
 1 CHAR UTF-8
-1 DATE 29 DEC 2026
 0 @S1@ SOUR
 1 TITL Assentos de baptismos de 1875, Paróquia de Monção (Santa Maria dos Anjos)
 1 AUTH Arquivo Distrital de Viana do Castelo
@@ -18,7 +17,7 @@
 1 PUBL PT/ADCTB/PRQ/POLR08/001/00012
 1 NOTE Cota POLR08/1/Liv12B Cx 10. Assento n.º 2, fl. 1v. Imagem: https://digitarq.arquivos.pt/api/rdigital/dissemination?fileId=39126217 (consultado em 2026-12-29). Nível: imagem.
 0 @P0001@ INDI
-1 NAME Manuel Augusto /Crespo/
+1 NAME Manuel Augusto
 1 SEX M
 1 BIRT
 2 DATE 20 MAR 1875
@@ -60,7 +59,19 @@
 1 HUSB @P0002@
 1 WIFE @P0003@
 1 CHIL @P0001@
+1 NOTE Filiação P-0001 / P-0002 [hypothesis]
+1 SOUR @S1@
+2 PAGE assento n.º 18/1875
+2 NOTE P-0001 / P-0002 [indirect]
+1 NOTE Filiação P-0001 / P-0003 [hypothesis]
+1 SOUR @S1@
+2 PAGE assento n.º 18/1875
+2 NOTE P-0001 / P-0003 [indirect]
 0 @F0002@ FAM
 1 WIFE @P0005@
 1 CHIL @P0004@
+1 NOTE Filiação P-0004 / P-0005 [documented]
+1 SOUR @S2@
+2 PAGE fl. 1v, assento n.º 2
+2 NOTE P-0004 / P-0005 [direct]
 0 TRLR

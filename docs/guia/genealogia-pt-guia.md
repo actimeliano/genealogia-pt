@@ -922,7 +922,7 @@ Use sempre uma destas quatro. Nunca deixe uma afirmação sem etiqueta.
 | Etiqueta | Significa | Exemplo |
 | --- | --- | --- |
 | **Documentado** | Li o documento que o diz, e sei onde está. | «Batizado a 15/01/1900, fl. 1v, assento 2 (imagem lida).» |
-| **Provável** | Vários indícios independentes apontam para o mesmo, mas falta o documento direto. | «Filho de Ana de Jesus, provável: o óbito de 1981 dá a mesma mãe e a idade esperada.» |
+| **Provável** | Vários indícios independentes apontam para o mesmo, mas falta o documento direto. | Se o óbito indicar a mesma mãe e a idade esperada, compare os informantes e procure o casamento. |
 | **Hipótese** | Uma explicação possível, ainda sem indícios suficientes. | «Talvez tenha emigrado para o Brasil: a família falava de um tio no Brasil.» |
 | **Descartado** | Foi testado e falhou. | «Não é o João n.º 1: nasceu em Oleiros, não em Vale dos Pinheiros, e a mãe é outra.» |
 
@@ -936,7 +936,7 @@ Não escolha o que lhe agrada. Faça a análise por escrito, com estes cinco cri
 1. **Proximidade ao facto.** Quem escreveu mais perto do acontecimento? Um batismo escrito no dia
    vale mais do que um óbito escrito sessenta anos depois.
 2. **Conhecimento directo.** O pároco viu a criança e conhecia a mãe. O funcionário do registo
-   civil de 1981 copiou o que lhe disseram.
+   civil pode depender de uma declaração de terceiros.
 3. **Interesse do autor.** Um assento de óbito que declara filiação serve para efeitos de herança;
    um assento de batismo serve para provar o sacramento. O interesse molda o que se escreve.
 4. **Independência.** As duas fontes derivam do mesmo original? Se sim, há uma só.
@@ -1225,7 +1225,7 @@ A estrutura é simples: linhas com um número de nível, uma etiqueta, e um valo
 1 GEDC
 2 VERS 5.5.1
 0 @P1@ INDI
-1 NAME João /de Jesus/
+1 NAME João
 1 SEX M
 1 BIRT
 2 DATE 26 NOV 1899
@@ -1374,7 +1374,7 @@ Em concreto, para uma árvore partilhada ou publicada:
 
 | Quem | O que se pode mostrar |
 | --- | --- |
-| Nascidos há mais de 100 anos | Nome completo, datas, lugares, citações. |
+| Nascidos há mais de 110 anos, após revisão | Nome completo, datas, lugares, citações. |
 | Falecidos recentes (filhos, irmãos) | Nome e datas, se a família concordar. Sem causas de morte. |
 | Vivos adultos | Iniciais ou «(vivo)». Sem datas de nascimento, moradas, telefones. |
 | Crianças e menores | Nada. Nem iniciais. |
@@ -2994,7 +2994,7 @@ como documento.
 # Parte V — Fontes verificadas
 
 Nível de leitura: `imagem` (leu-se a digitalização), `registo` (índice ou transcrição),
-`catálogo` (descrição arquivística), `informação` (página institucional), `bloqueado`
+`catálogo` (descrição arquivística), `informação` (página informativa), `bloqueado`
 (tentou-se e não foi possível).
 
 | id | Fonte | Região | Nível | Verificada |
@@ -3062,6 +3062,11 @@ Nível de leitura: `imagem` (leu-se a digitalização), `registo` (índice ou tr
 | `portal-arquivos` | [Portal Português de Arquivos](https://portal.arquivos.pt/search?q=Barbudo) | Portugal | `catálogo` | 2026-12-29 |
 | `diario-republica` | [Diário da República · II Série](https://files.diariodarepublica.pt/gratuitos/2s/1993/04/2S099A0000S00.pdf) | Portugal | `imagem` | 2026-12-29 |
 | `fpc` | [Arquivo Histórico da Fundação Portuguesa das Comunicações](https://www.fpc.pt/pt/arquivo-biblioteca/arquivo-historico/) | Portugal | `informação` | 2026-12-29 |
+| `adl-catalogo-fundos` | [Arquivo Diocesano de Lamego · catálogo de fundos de 2019](https://www.diocese-lamego.pt/images/downloads/arquivo-diocesano/catalogo-de-fundos-2019.pdf) | Viseu | `catálogo` | 2026-12-30 |
+| `genealogia-fb-coimbra` | [Genealogia FB · índices de Coimbra](https://genealogiafb.blogspot.com/2015/04/indices-de-registos-paroquiais-distrito.html) | Coimbra | `informação` | 2026-12-30 |
+| `genealogia-fb-porto` | [Genealogia FB · índices do Porto](https://genealogiafb.blogspot.com/2014/10/indices-de-registos-paroquiais-distrito.html) | Porto | `informação` | 2026-12-30 |
+| `genealogia-fb-viana` | [Genealogia FB · índices de Viana do Castelo](https://genealogiafb.blogspot.com/2015/10/indices-de-registos-paroquiais-distrito.html?m=1) | Viana do Castelo | `informação` | 2026-12-30 |
+| `genealogia-fb-viseu` | [Genealogia FB · índices de Viseu](https://genealogiafb.blogspot.com/2016/01/indices-de-registos-paroquiais-distrito.html?m=0) | Viseu | `informação` | 2026-12-30 |
 
 
 ---

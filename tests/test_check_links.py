@@ -6,7 +6,7 @@ import contextlib
 import io
 import unittest
 
-from common import ROOT
+from common import ROOT, all_sources
 
 import tools.check_links as cl
 
@@ -71,12 +71,12 @@ class Proposal(unittest.TestCase):
 class NoNetwork(unittest.TestCase):
     def test_plan_makes_no_requests_and_does_not_change_data(self):
         before = [dict(source) for source in cl.collect()]
-        self.assertEqual(63, len(before))
+        self.assertEqual(all_sources(), before)
         self.assertTrue(all(source['url'].startswith('http') for source in before))
 
         fake = lambda url: (403, {}, '')  # noqa: E731
         lines = cl.check(before, fetch=fake, pause=0)
-        self.assertEqual(set(before[0]), set(cl.collect()[0]), 'the checker changed the source')
+        self.assertEqual(before, cl.collect(), 'the checker changed the source')
         self.assertEqual(len(before), len(lines))
         self.assertEqual(['blocked to robots'], sorted({line['classification'] for line in lines}))
 

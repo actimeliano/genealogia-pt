@@ -25,10 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # What goes into an assistant. docs/ is left out: it is generated from here and
 # its freshness is already tested. launch/ is left out: it was never published.
 FOLDERS = ('metodo', 'casos', 'fontes', 'skills', 'integrations',
-          'tools/templates', 'tools/assets')
+          'tools/templates', 'tools/assets', 'exemplos', 'schemas')
 
 # The loose files at the root that also go into an assistant.
-FILES = ('README.md', 'README.en.md', 'AGENTS.md', 'PROTOCOLO.md', 'CONTRIBUTING.md')
+FILES = ('README.md', 'README.en.md', 'AGENTS.md', 'PROTOCOLO.md', 'CONTRIBUTING.md',
+         'INVESTIGACAO.md')
 
 # Where a passage can be hidden from whoever reads the page. A .css file hides text
 # on purpose and does not count: the small-screen rules use display:none.
@@ -135,7 +136,9 @@ def files(root: Path = ROOT) -> list[Path]:
     for folder in FOLDERS:
         path = root / folder
         if path.is_dir():
-            listing.extend(p for p in sorted(path.rglob('*')) if p.is_file())
+            # The generated tree's tabs use hidden sections. Its exact bytes are tested.
+            listing.extend(p for p in sorted(path.rglob('*'))
+                           if p.is_file() and p != root / 'exemplos' / 'arvore.html')
     return listing
 
 

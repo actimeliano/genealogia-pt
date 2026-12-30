@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fontes verificadas · Caderneta</title>
-<meta name="description" content="63 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
+<meta name="description" content="68 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
 <meta name="theme-color" content="#1c3f6e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fontes verificadas · Caderneta">
-<meta property="og:description" content="63 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
+<meta property="og:description" content="68 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
 <meta property="og:image" content="https://tomasvsantos.github.io/genealogia-pt/assets/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Caderneta — genealogia portuguesa, sem nomes inventados">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fontes verificadas · Caderneta">
-<meta name="twitter:description" content="63 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
+<meta name="twitter:description" content="68 fontes portuguesas verificadas com nível de leitura: Torre do Tombo, DigitArq, GeneaPT, Tombo.pt, arquivos distritais, ilhas, emigração.">
 <meta name="twitter:image" content="https://tomasvsantos.github.io/genealogia-pt/assets/social.png">
 <meta name="twitter:image:alt" content="Caderneta — genealogia portuguesa, sem nomes inventados">
 <link rel="canonical" href="https://tomasvsantos.github.io/genealogia-pt/fontes/">
@@ -51,7 +51,7 @@
 <section class="wrap doc doc--wide">
   <p class="breadcrumb"><a href="../index.html">Início</a> › Fontes</p>
   <h1>Fontes</h1>
-  <p>63 entradas verificadas. Nenhuma é apenas uma ligação: cada uma diz o que cobre, como se
+  <p>68 entradas verificadas. Nenhuma é apenas uma ligação: cada uma diz o que cobre, como se
   pesquisa, o que impede o acesso, o que fazer quando falha, e o que se conseguiu ler na data da
   verificação.</p>
 
@@ -59,10 +59,17 @@
   fichas do DigitArq devolveram apenas «A atualizar dados». Isso está registado como
   <code>bloqueado</code>, com data, em vez de ser escondido.</div>
 
-  <div class="filters" role="group" aria-label="Filtrar fontes por nível de leitura">
-    <button data-filter="all" aria-pressed="true">Todas (63)</button><button data-filter="image" aria-pressed="false" title="Abriu-se a página digitalizada e leu-se o texto.">imagem (25)</button><button data-filter="record" aria-pressed="false" title="Leu-se uma transcrição ou ficha de índice.">registo (5)</button><button data-filter="catalog" aria-pressed="false" title="Leu-se apenas a descrição arquivística.">catálogo (15)</button><button data-filter="information" aria-pressed="false" title="Leu-se informação institucional.">informação (11)</button><button data-filter="blocked" aria-pressed="false" title="Tentou-se e não foi possível. Fica registado.">bloqueado (7)</button>
+  <div class="source-query">
+    <label>Pesquisar por nome, lugar ou cota
+      <input id="source-query" type="search" placeholder="Ex. Viseu, São João, PT/ADVIS" autocomplete="off">
+    </label>
+    <label>Região <select id="source-region"><option value="">Todas as regiões</option></select></label>
+    <button type="button" id="source-clear">Limpar filtros</button>
   </div>
-  <p class="small">A mostrar <span id="source-count">63</span> fontes.</p>
+  <div class="filters" role="group" aria-label="Filtrar fontes por nível de leitura">
+    <button data-filter="all" aria-pressed="true">Todas (68)</button><button data-filter="image" aria-pressed="false" title="Abriu-se a página digitalizada e leu-se o texto.">imagem (25)</button><button data-filter="record" aria-pressed="false" title="Leu-se uma transcrição ou ficha de índice.">registo (5)</button><button data-filter="catalog" aria-pressed="false" title="Leu-se apenas a descrição arquivística.">catálogo (16)</button><button data-filter="information" aria-pressed="false" title="Leu-se uma página informativa.">informação (15)</button><button data-filter="blocked" aria-pressed="false" title="Tentou-se e não foi possível. Fica registado.">bloqueado (7)</button>
+  </div>
+  <p class="small" role="status">A mostrar <span id="source-count">68</span> fontes.</p>
 
   
 <article class="source" data-level="image" data-region="Braga">
@@ -577,6 +584,22 @@
   <p class="small"><a href="https://arquivo.diocese-vilareal.pt/r.php?id=233&amp;t=f&amp;r=0" rel="noopener">https://arquivo.diocese-vilareal.pt/r.php?id=233&amp;t=f&amp;r=0</a></p>
   
 </article>
+<article class="source" data-level="catalog" data-region="Viseu">
+  <h3>Arquivo Diocesano de Lamego · catálogo de fundos de 2019</h3>
+  <p class="meta"><span class="badge badge--catalog">catálogo</span>
+  · Viseu · Catálogos
+  · verificada em 2026-12-30 · <code>adl-catalogo-fundos</code></p>
+  <dl>
+    <dt>Cobertura</dt><dd>Fundos eclesiásticos e de confrarias da Diocese de Lamego, incluindo localidades de Tarouca.</dd>
+    <dt>Como pesquisar</dt><dd>Procurar o nome da localidade e da confraria. Copiar a designação, datas extremas e unidades de instalação antes de pedir consulta.</dd>
+    <dt>Acesso</dt><dd>Foi consultado o catálogo PDF. O texto descreve os fundos. As unidades não foram consultadas.</dd>
+    <dt>API</dt><dd>Sem API confirmada.</dd>
+    <dt>Se falhar</dt><dd>Indicar ao arquivo o título da confraria e a página do catálogo. Perguntar pelo inventário actualizado e pelas condições de consulta.</dd>
+    <dt>O que se verificou</dt><dd>Na p. 9, Formilo tem um maço de 1938 a 1955. Na p. 19, Ucanha tem dois livros desde 1954, sem termo final indicado. Estas entradas não identificam membros.</dd>
+  </dl>
+  <p class="small"><a href="https://www.diocese-lamego.pt/images/downloads/arquivo-diocesano/catalogo-de-fundos-2019.pdf" rel="noopener">https://www.diocese-lamego.pt/images/downloads/arquivo-diocesano/catalogo-de-fundos-2019.pdf</a></p>
+  
+</article>
 <article class="source" data-level="catalog" data-region="Lamego">
   <h3>Arquivo e Museu Diocesano de Lamego</h3>
   <p class="meta"><span class="badge badge--catalog">catálogo</span>
@@ -911,6 +934,70 @@
     <dt>O que se verificou</dt><dd>A página distingue Fórum, Famílias, Fontes e pesquisa avançada Premium.</dd>
   </dl>
   <p class="small"><a href="https://geneall.net/pt/" rel="noopener">https://geneall.net/pt/</a></p>
+  
+</article>
+<article class="source" data-level="information" data-region="Coimbra">
+  <h3>Genealogia FB · índices de Coimbra</h3>
+  <p class="meta"><span class="badge badge--information">informação</span>
+  · Coimbra · Índices
+  · verificada em 2026-12-30 · <code>genealogia-fb-coimbra</code></p>
+  <dl>
+    <dt>Cobertura</dt><dd>Índices paroquiais de colaboradores do distrito de Coimbra. A cobertura depende da freguesia, da série e do ano.</dd>
+    <dt>Como pesquisar</dt><dd>Pesquisar a freguesia e as variantes de lugar. Conferir a série e o intervalo nas ligações das datas. Levar o resultado ao livro correspondente.</dd>
+    <dt>Acesso</dt><dd>Leitura da apresentação da página. Os ficheiros de índice e os originais ficam por conferir.</dd>
+    <dt>API</dt><dd>Sem API confirmada.</dd>
+    <dt>Se falhar</dt><dd>Localizar a paróquia no Tombo.pt e confirmar o livro no arquivo detentor. Procurar séries anexadas a outras freguesias.</dd>
+    <dt>O que se verificou</dt><dd>O texto de apresentação identifica o índice de Galizes. Não foi verificada a cobertura de toda a freguesia.</dd>
+  </dl>
+  <p class="small"><a href="https://genealogiafb.blogspot.com/2015/04/indices-de-registos-paroquiais-distrito.html" rel="noopener">https://genealogiafb.blogspot.com/2015/04/indices-de-registos-paroquiais-distrito.html</a></p>
+  
+</article>
+<article class="source" data-level="information" data-region="Viana do Castelo">
+  <h3>Genealogia FB · índices de Viana do Castelo</h3>
+  <p class="meta"><span class="badge badge--information">informação</span>
+  · Viana do Castelo · Índices
+  · verificada em 2026-12-30 · <code>genealogia-fb-viana</code></p>
+  <dl>
+    <dt>Cobertura</dt><dd>Índices paroquiais de colaboradores do distrito de Viana do Castelo. A cobertura depende da freguesia, da série e do ano.</dd>
+    <dt>Como pesquisar</dt><dd>Pesquisar a freguesia e as variantes de lugar. Conferir a série e o intervalo nas ligações das datas. Levar o resultado ao livro correspondente.</dd>
+    <dt>Acesso</dt><dd>Leitura da apresentação da página. Os ficheiros de índice e os originais ficam por conferir.</dd>
+    <dt>API</dt><dd>Sem API confirmada.</dd>
+    <dt>Se falhar</dt><dd>Localizar a paróquia no Tombo.pt e confirmar o livro no arquivo detentor. Procurar séries anexadas a outras freguesias.</dd>
+    <dt>O que se verificou</dt><dd>A apresentação identifica o índice de casamentos de Darque e a respectiva autora.</dd>
+  </dl>
+  <p class="small"><a href="https://genealogiafb.blogspot.com/2015/10/indices-de-registos-paroquiais-distrito.html?m=1" rel="noopener">https://genealogiafb.blogspot.com/2015/10/indices-de-registos-paroquiais-distrito.html?m=1</a></p>
+  
+</article>
+<article class="source" data-level="information" data-region="Viseu">
+  <h3>Genealogia FB · índices de Viseu</h3>
+  <p class="meta"><span class="badge badge--information">informação</span>
+  · Viseu · Índices
+  · verificada em 2026-12-30 · <code>genealogia-fb-viseu</code></p>
+  <dl>
+    <dt>Cobertura</dt><dd>Índices paroquiais de colaboradores do distrito de Viseu. A cobertura depende da freguesia, da série e do ano.</dd>
+    <dt>Como pesquisar</dt><dd>Pesquisar a freguesia e as variantes de lugar. Conferir a série e o intervalo nas ligações das datas. Levar o resultado ao livro correspondente.</dd>
+    <dt>Acesso</dt><dd>Leitura da apresentação da página. Os ficheiros de índice e os originais ficam por conferir.</dd>
+    <dt>API</dt><dd>Sem API confirmada.</dd>
+    <dt>Se falhar</dt><dd>Localizar a paróquia no Tombo.pt e confirmar o livro no arquivo detentor. Procurar séries anexadas a outras freguesias.</dd>
+    <dt>O que se verificou</dt><dd>A apresentação menciona Almacave, Treixedo e Beijós. A lista distrital não garante cobertura para cada freguesia.</dd>
+  </dl>
+  <p class="small"><a href="https://genealogiafb.blogspot.com/2016/01/indices-de-registos-paroquiais-distrito.html?m=0" rel="noopener">https://genealogiafb.blogspot.com/2016/01/indices-de-registos-paroquiais-distrito.html?m=0</a></p>
+  
+</article>
+<article class="source" data-level="information" data-region="Porto">
+  <h3>Genealogia FB · índices do Porto</h3>
+  <p class="meta"><span class="badge badge--information">informação</span>
+  · Porto · Índices
+  · verificada em 2026-12-30 · <code>genealogia-fb-porto</code></p>
+  <dl>
+    <dt>Cobertura</dt><dd>Índices paroquiais de colaboradores do distrito de Porto. A cobertura depende da freguesia, da série e do ano.</dd>
+    <dt>Como pesquisar</dt><dd>Pesquisar a freguesia e as variantes de lugar. Conferir a série e o intervalo nas ligações das datas. Levar o resultado ao livro correspondente.</dd>
+    <dt>Acesso</dt><dd>Leitura da apresentação da página. Os ficheiros de índice e os originais ficam por conferir.</dd>
+    <dt>API</dt><dd>Sem API confirmada.</dd>
+    <dt>Se falhar</dt><dd>Localizar a paróquia no Tombo.pt e confirmar o livro no arquivo detentor. Procurar séries anexadas a outras freguesias.</dd>
+    <dt>O que se verificou</dt><dd>A página distingue dois períodos dos casamentos de Campanhã, 1588–1899 e 1899–1911. Conferir os dois conjuntos no ano comum.</dd>
+  </dl>
+  <p class="small"><a href="https://genealogiafb.blogspot.com/2014/10/indices-de-registos-paroquiais-distrito.html" rel="noopener">https://genealogiafb.blogspot.com/2014/10/indices-de-registos-paroquiais-distrito.html</a></p>
   
 </article>
 <article class="source" data-level="information" data-region="Portugal">

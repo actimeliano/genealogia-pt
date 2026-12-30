@@ -10,7 +10,9 @@
     "branch",
     "question",
     "level",
-    "result"
+    "result",
+    "where",
+    "next"
   ],
   "properties": {
     "date": {
@@ -26,7 +28,8 @@
       "minLength": 3
     },
     "where": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "level": {
       "type": "string",
@@ -44,7 +47,8 @@
       "minLength": 3
     },
     "next": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     }
   }
 }

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -152,10 +153,15 @@ def _text(content: str) -> dict[str, Any]:
     return {'content': [{'type': 'text', 'text': content}]}
 
 
+def normalized(value: str) -> str:
+    text = unicodedata.normalize('NFD', value.casefold().strip())
+    return ''.join(char for char in text if not unicodedata.combining(char))
+
+
 def tool_list_sources(args: dict[str, Any]) -> dict[str, Any]:
     sources = _sources()
     if args.get('region'):
-        sources = [f for f in sources if f['region'].lower() == str(args['region']).lower()]
+        sources = [f for f in sources if normalized(f['region']) == normalized(args['region'])]
     if args.get('level'):
         sources = [f for f in sources if f['level'] == args['level']]
     if not sources:
@@ -191,11 +197,13 @@ def tool_get_source(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def tool_search_sources(args: dict[str, Any]) -> dict[str, Any]:
-    term = str(args.get('term', '')).strip().lower()
+    term = normalized(args.get('term', ''))
     if not term:
         return _text('Provide a term.')
-    fields = ('name', 'coverage', 'search', 'access', 'evidence', 'region', 'category')
-    found = [f for f in _sources() if any(term in str(f.get(c, '')).lower() for c in fields)]
+    fields = ('id', 'name', 'coverage', 'search', 'access', 'evidence', 'region', 'category',
+              'api', 'url', 'fallback', 'links')
+    found = [f for f in _sources() if all(token in normalized(
+        ' '.join(str(f.get(c, '')) for c in fields)) for token in term.split())]
     if not found:
         return _text(f'Nothing found for {term!r}.')
     return _text('\n'.join(
@@ -276,6 +284,8 @@ def read_resource(uri: str) -> dict[str, Any]:
                                   'text': 'The guide has not been generated yet. Run `python tools/build.py`.'}]}
         return {'contents': [{'uri': uri, 'mimeType': 'text/markdown',
                               'text': guide.read_text(encoding='utf-8')}]}
+    if uri not in {resource['uri'] for resource in _resources()}:
+        raise ValueError(f'unknown resource: {uri}')
     if uri.startswith('genealogia://metodo/'):
         slug = uri.rsplit('/', 1)[-1]
         file = ROOT / 'metodo' / f'{slug}.md'
@@ -302,9 +312,17 @@ def error(request_id: Any, code: int, message: str) -> dict[str, Any]:
 
 
 def handle(request: dict[str, Any]) -> dict[str, Any] | None:
-    method = request.get('method')
-    request_id = request.get('id')
-    params = request.get('params') or {}
+    if (not isinstance(request, dict) or request.get('jsonrpc') != '2.0'
+            or not isinstance(request.get('method'), str)
+            or type(request.get('id')) not in (str, int, type(None))):
+        return error(None, -32600, 'Invalid request')
+    if 'id' not in request:
+        return None
+    method = request['method']
+    request_id = request['id']
+    params = request.get('params', {})
+    if not isinstance(params, dict):
+        return error(request_id, -32602, 'Expected a parameter object')
 
     if method == 'initialize':
         return respond(request_id, {
@@ -323,11 +341,20 @@ def handle(request: dict[str, Any]) -> dict[str, Any] | None:
         return respond(request_id, {'tools': TOOLS})
     if method == 'tools/call':
         name = params.get('name')
-        handler = HANDLERS.get(name)
+        handler = HANDLERS.get(name) if isinstance(name, str) else None
         if not handler:
             return error(request_id, -32602, f'ferramenta desconhecida: {name}')
+        args = params.get('arguments', {})
+        schema = next(t['inputSchema'] for t in TOOLS if t['name'] == name)
+        fields = schema['properties']
+        if (not isinstance(args, dict) or not set(schema.get('required', [])) <= args.keys()
+                or not args.keys() <= fields.keys()
+                or any(not isinstance(value, str) or not value.strip()
+                       or ('enum' in fields[k] and value not in fields[k]['enum'])
+                       for k, value in args.items())):
+            return error(request_id, -32602, 'Invalid tool arguments')
         try:
-            return respond(request_id, handler(params.get('arguments') or {}))
+            return respond(request_id, handler(args))
         except Exception as failure:  # noqa: BLE001 — the protocol requires a response, not a crash
             return error(request_id, -32603, f'{type(failure).__name__}: {failure}')
     if method == 'resources/list':

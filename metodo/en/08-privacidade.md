@@ -13,7 +13,7 @@ rather forget.
 
 | Who | What may be shown |
 | --- | --- |
-| Born more than 100 years ago | Full name, dates, places, citations. |
+| Born more than 110 years ago, after review | Full name, dates, places, citations. |
 | Recent deceased (children, siblings) | Name and dates, if the family agrees. No causes of death. |
 | Living adults | Initials or "(living)". No birth dates, addresses, phones. |
 | Children and minors | Nothing. Not even initials. |

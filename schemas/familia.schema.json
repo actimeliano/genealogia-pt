@@ -100,6 +100,14 @@
                 }
               }
             }
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Ocultar sempre da versão pública."
+          },
+          "historical": {
+            "type": "boolean",
+            "description": "Revisão manual da identidade histórica de um progenitor sem datas próprias."
           }
         }
       }
@@ -130,7 +138,8 @@
             "items": {
               "type": "string",
               "pattern": "^P-[0-9]{4}$"
-            }
+            },
+            "uniqueItems": true
           },
           "marriage": {
             "type": "object",
@@ -144,10 +153,98 @@
               },
               "source": {
                 "type": "string"
+              },
+              "qualifier": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "approximate",
+                  "before",
+                  "after",
+                  "range"
+                ]
+              },
+              "page": {
+                "type": "string"
+              }
+            }
+          },
+          "parentage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "child",
+                "parent",
+                "citations"
+              ],
+              "properties": {
+                "child": {
+                  "type": "string",
+                  "pattern": "^P-[0-9]{4}$"
+                },
+                "parent": {
+                  "type": "string",
+                  "pattern": "^P-[0-9]{4}$"
+                },
+                "citations": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source",
+                      "page",
+                      "origin",
+                      "kind"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "page": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "origin": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Identificação do original comum a todas as cópias."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "direct",
+                          "indirect",
+                          "against"
+                        ]
+                      },
+                      "transcription": {
+                        "type": "string",
+                        "description": "Leitura privada do trecho pertinente."
+                      }
+                    }
+                  }
+                }
               }
             }
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "husband_id"
+            ]
+          },
+          {
+            "required": [
+              "wife_id"
+            ]
+          }
+        ]
       }
     },
     "sources": {
@@ -160,7 +257,8 @@
         ],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "title": {
             "type": "string"
@@ -173,6 +271,20 @@
           },
           "note": {
             "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "image",
+              "record",
+              "catalog",
+              "information",
+              "blocked"
+            ]
+          },
+          "public": {
+            "type": "boolean",
+            "description": "O título, a localização, a página e a ligação foram revistos para partilha."
           }
         }
       }
